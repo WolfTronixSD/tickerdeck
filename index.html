@@ -871,6 +871,12 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .lnst summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;min-height:40px}.lnst summary::-webkit-details-marker{display:none}.lnst summary>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lnst summary small{font-size:12px;color:var(--muted)}.lni{font-size:22px;flex:none}.lnst em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);flex:none}.lnst em.tup{border-color:currentColor}.lnst summary::after{content:"▸";color:var(--faint);transition:transform .15s}.lnst[open] summary::after{transform:rotate(90deg)}.lnst[open] summary{margin-bottom:6px}
 .lnmine{gap:0;padding-block:6px}.lnmh,.lnmr{display:grid;grid-template-columns:1.2fr .8fr 1fr 1fr;gap:8px;align-items:center;text-align:right}.lnmh{font-size:11px;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}.lnmh span:first-child,.lnmr b{text-align:left}.lnmr{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:9px 0;font-size:14px;cursor:pointer;min-height:48px}.lnmr:last-child{border-bottom:0}.lnmr small,.lnmh small{display:block;font-size:11px;color:var(--muted);font-weight:400}.lnmr b small{font-family:inherit}
 @media (hover:hover){.lnmr:hover,.lnfour button:hover{background:var(--accent-bg)}}
+.alrow{display:grid;grid-template-columns:1fr 1.3fr auto 36px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.alrow:last-of-type{border-bottom:0}.alrow b small{display:block;font-weight:400;font-size:12px;color:var(--muted)}.alrow small{font-size:11px}.alrow em{font-style:normal;font-size:12px;color:var(--accent)}.alrow.hit{background:var(--accent-bg);border-radius:10px;padding-inline:8px}.alrow .iconbtn{width:34px;height:34px}.faint{color:var(--faint)}
+.ckbar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;min-width:40px}.ckbar i{display:block;height:100%;border-radius:99px}
+.ckrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) auto;gap:10px;align-items:center;padding:7px 0;font-size:13.5px}.ckrow small{color:var(--muted);font-size:11.5px}.ckrow>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ckrow>b{min-width:52px;text-align:right}
+.ckscen{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(50px,1fr) auto;gap:10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:9px 6px;text-align:left;cursor:pointer;min-height:52px;border-radius:10px}.ckscen:last-child{border-bottom:0}.ckscen[aria-pressed="true"]{background:var(--accent-bg)}.ckscen span small{display:block;font-size:11.5px;color:var(--muted)}.ckscen>b{text-align:right;font-size:14px}.ckscen>b small{display:block;font-size:11px;font-weight:400}
+.ckgrade{display:flex;gap:14px;align-items:center}.ckgrade>span{flex:none;width:52px;height:52px;border-radius:14px;border:2px solid currentColor;display:grid;place-items:center;font:800 26px var(--mono)}.ckgrade .warn{color:var(--accent)}.ckgrade small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+@media (hover:hover){.ckscen:hover{background:var(--accent-bg)}}
 </style>
 </head>
 <body>
@@ -934,6 +940,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
     <button id="navBtn">🏷️ NAV discounts</button>
     <button id="wiseBtn">🦉 Stock wisdom</button>
     <button id="learnBtn">🎓 Learn & protect</button>
+    <button id="alertsBtn">🔔 Alerts</button>
+    <button id="checkBtn">🩺 Portfolio checkup</button>
     <button id="refreshBtn">⟳ Refresh</button>
     <button id="shareBtn">⇪ Share summary</button>
     <button id="briefBtn">☕ Briefing</button>
@@ -1058,7 +1066,7 @@ const S={
   key:LS.get("key",""), list:LS.get("list",DEFAULT_LIST.slice()), holdings:LS.get("hold",{}), cost:LS.get("cost",{}), alerts:LS.get("alerts",{}),
   quotes:{}, live:{}, metric:LS.get("metric",{}), profile:LS.get("profile",{}), earnings:LS.get("earn",{}), ticks:{},
   tf:LS.get("tf","1d"), view:LS.get("view","list"), sort:LS.get("sort","custom"), priv:LS.get("priv",false), sound:LS.get("sound",false),
-  moveAlert:LS.get("moveAlert",3), mnews:[], mnAt:0, wake:null, wakeWant:false,
+  moveAlert:LS.get("moveAlert",3), alHold:LS.get("alHold",false), alEarn:LS.get("alEarn",true), notify:LS.get("notify",false), alLog:LS.get("alLog",[]), mnews:[], mnAt:0, wake:null, wakeWant:false,
   tdKey:LS.get("tdkey",""), daily:LS.get("daily",{}), intra:{}, crange:LS.get("crange","1d"), tdErr:null, scrubbing:false,
   editing:false, open:null, ws:null, wsState:"off", tickCount:0, lastTick:0, dismissed:{}, fired:LS.get("fired",{}), apiErr:null
 };
@@ -1353,22 +1361,22 @@ function flush(){
 /* ---------- alerts ---------- */
 function checkAlerts(s){
   const p0=price(s), tg=S.targets&&S.targets[s];
-  if(tg&&p0!=null){ let ch=false; tg.forEach(t=>{ if(!t.fired&&((t.dir>0&&p0>=t.p)||(t.dir<0&&p0<=t.p))){ t.fired=Date.now(); ch=true; toast(`🎯 ${s} hit your ${fmt$(t.p)} target`); beep(); } }); if(ch){ LS.set("targets",S.targets); if(S.open===s) redrawChart(true); } }
+  if(tg&&p0!=null){ let ch=false; tg.forEach(t=>{ if(!t.fired&&((t.dir>0&&p0>=t.p)||(t.dir<0&&p0<=t.p))){ t.fired=Date.now(); ch=true; bell(`🎯 ${s} hit your ${fmt$(t.p)} target`); } }); if(ch){ LS.set("targets",S.targets); if(S.open===s) redrawChart(true); } }
   const a=S.alerts[s], p=price(s); if(!a||p==null) return;
   [["above",a.above,p>=a.above],["below",a.below,p<=a.below]].forEach(([dir,v,hit])=>{
     if(!v) return; const k=s+dir+v;
-    if(hit&&!S.fired[k]){ S.fired[k]=Date.now(); LS.set("fired",S.fired); toast(`🔔 ${s} crossed ${dir} ${fmt$(v)}`); beep(); renderBanners(); }
+    if(hit&&!S.fired[k]){ S.fired[k]=Date.now(); LS.set("fired",S.fired); bell(`🔔 ${s} crossed ${dir} ${fmt$(v)}`,k); renderBanners(); }
   });
 }
-function alertHits(){ const out=[]; S.list.forEach(s=>{ const a=S.alerts[s], p=price(s); if(!a||p==null) return; if(a.above&&p>=a.above) out.push({s,dir:"above",v:a.above,p}); if(a.below&&p<=a.below) out.push({s,dir:"below",v:a.below,p}); }); return out; }
+function alertHits(){ const out=[]; alertSyms().forEach(s=>{ const a=S.alerts[s], p=price(s); if(!a||p==null) return; if(a.above&&p>=a.above) out.push({s,dir:"above",v:a.above,p}); if(a.below&&p<=a.below) out.push({s,dir:"below",v:a.below,p}); }); return out; }
 // one-time heads-up when a watchlist stock moves past each multiple of the threshold today (3%, 6%, ...)
 function checkMove(s){
-  const th=S.moveAlert; if(!th||!S.list.includes(s)) return; const r=r1d(s); if(r==null) return;
+  const th=S.moveAlert; if(!th||!alertSyms().includes(s)) return; const r=r1d(s); if(r==null) return;
   const lvl=Math.floor(Math.abs(r)/th); if(lvl<1) return;
   const k=`mv:${today()}:${s}:${r>0?"u":"d"}${lvl}`; if(S.fired[k]) return;
   S.fired[k]=Date.now(); LS.set("fired",S.fired);
   S.moves=(S.moves||[]).filter(m=>m.s!==s).concat([{s,r,at:Date.now()}]);
-  toast(`${r>0?"🚀":"📉"} ${s} ${r>0?"up":"down"} ${Math.abs(r).toFixed(1)}% today`); beep(); renderBanners();
+  bell(`${r>0?"🚀":"📉"} ${s} ${r>0?"up":"down"} ${Math.abs(r).toFixed(1)}% today`,"mv"+s); renderBanners();
 }
 let actx=null;
 function beep(){ if(!S.sound) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); [0,.18].forEach(d=>{ const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=d?1320:880; g.gain.setValueAtTime(.0001,actx.currentTime+d); g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+d+.02); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d+.16); o.connect(g).connect(actx.destination); o.start(actx.currentTime+d); o.stop(actx.currentTime+d+.18); }); }catch(e){} }
@@ -1639,6 +1647,7 @@ function renderBanners(){
   const st=marketState();
   if(S.wsState==="on"&&st.phase==="closed"&&!S.dismissed.closed) b.push(`<div class="banner info"><span>Market is closed, so prices sit at the last trade until the next session.</span><button class="x" data-dismiss="closed" aria-label="Dismiss">✕</button></div>`);
   (S.moves||[]).filter(m=>Date.now()-m.at<30*60000&&!S.dismissed["mv"+m.s]).forEach(m=>{ const r=r1d(m.s); b.push(`<div class="banner ${r>=0?"info":"alert"}"><span>${r>=0?"🚀":"📉"} <b>${esc(m.s)}</b> is ${r>=0?"up":"down"} ${fmtP(r)} today, now ${money(fmt$(price(m.s)))}.</span><button class="x" data-dismiss="mv${esc(m.s)}" aria-label="Dismiss">✕</button></div>`); });
+  if(S.alEarn!==false) earnSoon(1).forEach(o=>{ const k="er"+o.x+o.e.date; if(S.dismissed[k]) return; b.push(`<div class="banner info"><span>📣 <b>${esc(o.x)}</b> reports earnings ${erWhen(o.e)}. Expect a bigger move than usual.</span><button class="x" data-dismiss="${esc(k)}" aria-label="Dismiss">✕</button></div>`); });
   alertHits().forEach(h=>{ const k=h.s+h.dir+h.v; if(S.dismissed[k]) return; b.push(`<div class="banner alert"><span>🔔 <b>${esc(h.s)}</b> is ${h.dir} your ${money(fmt$(h.v))} alert, now ${money(fmt$(h.p))}.</span><button class="x" data-dismiss="${esc(k)}" aria-label="Dismiss">✕</button></div>`); });
   setHTML($("banners"),b.join(""));
 }
@@ -1930,6 +1939,28 @@ function wire(){
   $("navBtn").addEventListener("click",()=>openNav());
   $("wiseBtn").addEventListener("click",()=>openWisdom());
   $("learnBtn").addEventListener("click",()=>openLearn());
+  $("alertsBtn").addEventListener("click",openAlerts); $("checkBtn").addEventListener("click",()=>openCheckup());
+  setInterval(pollAlerts,120000); setTimeout(pollAlerts,30000);
+  $("sheet").addEventListener("click",e=>{ if(S.open!=="__alerts") return;
+    const tg=e.target.closest("[data-altog]"); if(tg){ const k=tg.dataset.altog;
+      if(k==="notify"){ if(!("Notification" in window)) return toast("This browser can't show notifications");
+        if(S.notify&&Notification.permission==="granted"){ S.notify=false; LS.set("notify",false); renderAlerts(); return; }
+        Promise.resolve(Notification.requestPermission()).then(r=>{ S.notify=r==="granted"; LS.set("notify",S.notify); toast(S.notify?"Pop-up notifications on":"Notifications not allowed"); renderAlerts(); }); return; }
+      if(k==="sound"){ S.sound=!S.sound; LS.set("sound",S.sound); if(S.sound) beep(); render(); renderAlerts(); return; }
+      S[k]=k==="alEarn"?S.alEarn===false:!S[k]; LS.set(k,S[k]); if(k==="alHold"&&S.alHold) pollAlerts(); renderBanners(); renderAlerts(); return; }
+    const mv=e.target.closest("[data-almv]"); if(mv){ S.moveAlert=+mv.dataset.almv; LS.set("moveAlert",S.moveAlert); renderAlerts(); return; }
+    const q=e.target.closest("[data-alq]"); if(q){ const v=+q.dataset.alq, p=pxNow(S.alSel||$("alSym").value); if(p) $(v>0?"alUp":"alDn").value=(p*(1+v/100)).toFixed(2); return; }
+    const d=e.target.closest("[data-aldel]"); if(d){ delete S.alerts[d.dataset.aldel]; LS.set("alerts",S.alerts); renderBanners(); renderAlerts(); toast("Alert deleted"); return; }
+    if(e.target.closest("#alSave")){ const x=$("alSym").value, a=parseFloat($("alUp").value)||null, b=parseFloat($("alDn").value)||null; if(!a&&!b) return toast("Type a price above or below");
+      S.alerts[x]={above:a,below:b}; LS.set("alerts",S.alerts); checkAlerts(x); renderBanners(); toast(`Alert saved for ${x}`); renderAlerts(); if(!S.list.includes(x)) pollAlerts(); return; }
+    if(e.target.closest("#alClr")){ const x=$("alSym").value; delete S.alerts[x]; LS.set("alerts",S.alerts); renderBanners(); renderAlerts(); return; }
+    if(e.target.closest("#alLogClr")){ S.alLog=[]; LS.set("alLog",[]); renderAlerts(); } });
+  $("sheet").addEventListener("change",e=>{ if(S.open==="__alerts"&&e.target.id==="alSym"){ S.alSel=e.target.value; renderAlerts(); } });
+  $("sheet").addEventListener("click",e=>{ if(S.open!=="__checkup") return;
+    const tb=e.target.closest("[data-cktab]"); if(tb){ S.ck.tab=tb.dataset.cktab; LS.set("ckTab",S.ck.tab); renderCheckup(); $("sheet").scrollTop=0; return; }
+    const cp=e.target.closest("[data-ckcap]"); if(cp){ S.ck.cap=+cp.dataset.ckcap; LS.set("ckCap",S.ck.cap); renderCheckup(); return; }
+    const sc=e.target.closest("[data-cksc]"); if(sc){ S.ck.sc=+sc.dataset.cksc; renderCheckup(); return; }
+    if(e.target.closest("[data-cklearn]")) openLearn("protect"); });
   $("sheet").addEventListener("click",e=>{ if(S.open!=="__learn") return; const c=S.ln.c, save=()=>LS.set("lnCalc",c), clr=()=>["pk","pp","ck","cp"].forEach(k=>delete c[k]);
     const tb=e.target.closest("[data-lntab]"); if(tb){ S.ln.tab=tb.dataset.lntab; LS.set("lnTab",S.ln.tab); renderLearn(); $("sheet").scrollTop=0; return; }
     const kd=e.target.closest("[data-lnkind]"); if(kd){ c.kind=kd.dataset.lnkind; clr(); save(); renderLearn(); return; }
@@ -1940,11 +1971,11 @@ function wire(){
     const v=f.value.replace(/[^0-9.]/g,"").slice(0,12); if(v) c[k]=v; else delete c[k]; LS.set("lnCalc",c); const o=$("lnOut"); if(o) o.innerHTML=lnOut(); };
   $("sheet").addEventListener("input",lnEdit); $("sheet").addEventListener("change",lnEdit);
   $("sheet").addEventListener("click",e=>{ if(S.open!=="__wise") return;
-    const tb=e.target.closest("[data-wstab]"); if(tb){ S.ws.tab=tb.dataset.wstab; LS.set("wsTab",S.ws.tab); renderWisdom(); $("sheet").scrollTop=0; return; }
-    const sk=e.target.closest("[data-wsskip]"); if(sk){ S.ws.skip+=Number(sk.dataset.wsskip); renderWisdom(); return; }
-    const go=e.target.closest("[data-wsgo]"); if(go){ const [k,i]=go.dataset.wsgo.split(":"); S.ws.tab=k; LS.set("wsTab",k); renderWisdom(); const el=$("ws-"+k+"-"+i); if(el){ el.classList.add("ws-hl"); el.scrollIntoView({block:"center",behavior:"smooth"}); } return; }
-    if(e.target.closest("[data-wsreset]")){ S.ws.chk={}; renderWisdom(); } });
-  $("sheet").addEventListener("change",e=>{ if(S.open!=="__wise") return; const c=e.target.closest("[data-wschk]"); if(c){ S.ws.chk[c.dataset.wschk]=c.checked; renderWisdom(); } });
+    const tb=e.target.closest("[data-wstab]"); if(tb){ S.wis.tab=tb.dataset.wstab; LS.set("wsTab",S.wis.tab); renderWisdom(); $("sheet").scrollTop=0; return; }
+    const sk=e.target.closest("[data-wsskip]"); if(sk){ S.wis.skip+=Number(sk.dataset.wsskip); renderWisdom(); return; }
+    const go=e.target.closest("[data-wsgo]"); if(go){ const [k,i]=go.dataset.wsgo.split(":"); S.wis.tab=k; LS.set("wsTab",k); renderWisdom(); const el=$("ws-"+k+"-"+i); if(el){ el.classList.add("ws-hl"); el.scrollIntoView({block:"center",behavior:"smooth"}); } return; }
+    if(e.target.closest("[data-wsreset]")){ S.wis.chk={}; renderWisdom(); } });
+  $("sheet").addEventListener("change",e=>{ if(S.open!=="__wise") return; const c=e.target.closest("[data-wschk]"); if(c){ S.wis.chk[c.dataset.wschk]=c.checked; renderWisdom(); } });
   $("sheet").addEventListener("input",e=>{ if(S.open!=="__wise") return; const p=e.target.closest("[data-wsplan]"); if(p){ const o=LS.get("crashPlan",{}); o[p.dataset.wsplan]=p.value.slice(0,200); LS.set("crashPlan",o); } });
   $("sheet").addEventListener("click",e=>{ if(S.open!=="__nav") return;
     const so=e.target.closest("[data-nvsort]"); if(so){ S.nv.sort=so.dataset.nvsort; S.nv.shown=15; LS.set("nvSort",S.nv.sort); renderNav(); return; }
@@ -2003,7 +2034,7 @@ function openSettings(){
     <div class="d-head"><div><h3>Settings</h3><p>Everything is saved only on this device</p></div><button class="iconbtn close" data-close aria-label="Close">✕</button></div>
     <div class="card"><h4>Pre-market & after hours</h4><p class="hint">Show trades from 4:00–9:30 AM and 4:00–8:00 PM ET separately, under the regular close. They stream in only while the app is open.</p>
       <button class="ghost" id="extTog" style="align-self:flex-start">${S.showExt?"On · tap to hide":"Off · tap to show"}</button></div>
-    <div class="card"><h4>Big move alerts</h4><p class="hint">Get a heads-up when a stock on your list moves this much in a day. It fires again at each multiple (3%, 6%, 9%…).</p>
+    <div class="card"><h4>Big move alerts</h4><p class="hint">Get a heads-up when a stock on your list moves this much in a day (more options under Home → 🔔 Alerts). It fires again at each multiple (3%, 6%, 9%…).</p>
       <div class="chips" id="mvChips">${[0,2,3,5,10].map(v=>`<button class="chip" data-mv="${v}" style="${S.moveAlert===v?"background:var(--accent);color:#1b1204;border-color:var(--accent)":""}">${v?v+"%":"Off"}</button>`).join("")}</div></div>
     <div class="card"><h4>Price history · Twelve Data</h4>
       <p class="hint">Powers the 1D to 1Y charts and exact 1-month, 6-month and 1-year returns. Free: create an account at <a href="https://twelvedata.com/register" target="_blank" rel="noopener" style="color:var(--accent)">twelvedata.com/register</a>, then copy the API key from your dashboard.</p>
@@ -2502,8 +2533,9 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden){ clearTim
 setInterval(()=>{ if(!document.hidden&&(!C.ws||C.ws.readyState!==1)) coinsRest(); },60000);
 coinsStart();
 
-const APP_VERSION="3.67";
+const APP_VERSION="3.68";
 const CHANGELOG=[
+  {v:"3.68",date:"2026-12-05",title:"🔔 Alerts and 🩺 Portfolio checkup",items:["New Home tool, Alerts: every price alert in one place, add one for any stock with quick ±5% / ±10% buttons, big-move settings, recent alert history","Alerts can now watch your holdings too (not just the watchlist), and can pop up as notifications when the app is in the background","Earnings heads-up: a banner on the day before and the day of earnings for stocks you own, plus upcoming earnings and ex-dividend dates","New Home tool, Portfolio checkup: concentration grade and sector mix, a rebalance helper, a stress test (dip, correction, bear market, tech wreck, oil shock, 2008) using each stock's beta, and your yearly dividend income","Also on StockPlotter as 🩺 Checkup. Ask Claude gets tickers, weights, sectors and beta only","Fix: Stock wisdom's \"Before you buy\" checklist could break while live prices were streaming"]},
   {v:"3.67",date:"2026-11-27",title:"🎓 Learn & protect",items:["New Home tool, Learn & protect: options in plain English, a covered call guide with pros and cons, and 14 practical ways to protect your money, free ones first","Calculator: see the payoff chart and numbers for a covered call, protective put, collar or cash-secured put on any of your stocks, with premiums estimated from the stock's own moves","My holdings: what insuring each position or earning call income would cost, plus tips. Also on StockPlotter as Protect & options","Ask Claude gets tickers, weights and volatility only, never dollars or share counts"]},
   {v:"3.66",date:"2026-11-24",title:"Checkup and polish",items:["Big PC screens: the app uses more of the width, and every Home tool shows at once instead of in a sideways strip","Desert day (light) theme: heat map, sector and watchlist tiles use dark text on pale colors so they stay readable, and the market-hours bar shows REGULAR again","Heat maps: small tiles no longer cut numbers in half, and hovering a tile shows its full move","Breadth reads 4▲ 4▼ so it fits on one line","Look ahead: official 2027 jobs report and CPI dates from the Bureau of Labor Statistics"]},
   {v:"3.65",date:"2026-10-24",title:"Top 10 / 20 / All",items:["StockPlotter: \"Your holdings today\" has Top 10, Top 20 and All buttons; Top 10 and 20 show your biggest positions in the sort you picked"]},
@@ -2944,7 +2976,7 @@ const WS_CHECK=["I can explain what the company does and how it makes money","I'
 const WS_PLAN=[["ef","Emergency fund covers (months)"],["long","Money I won't touch for 5+ years"],["mix","Target mix: stocks / bonds / cash"],["cap","Largest single position allowed (% of portfolio)"],["d20","If the market drops 20%, I will"],["d30","If it drops 30% or more, I will"],["reb","My rebalance dates each year"]];
 const wsNum=(k,i)=>k==="traps"?i+1:k==="habits"?i+11:i+17;
 const wsCol=k=>k==="traps"?"var(--loss)":k==="habits"?"var(--gain)":"var(--accent)";
-function wsDay(){ const d=new Date(), n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); return ((n+(S.ws.skip||0))%20+20)%20; }
+function wsDay(){ const d=new Date(), n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); return ((n+(S.wis.skip||0))%20+20)%20; }
 function wsItem(k,i,x){ return `<div class="ws-it" id="ws-${k}-${i}" style="--c:${wsCol(k)}"><div class="ws-h"><span class="ws-n">${wsNum(k,i)}</span><b>${esc(x[0])}</b></div><p>${esc(x[1])}</p><p class="ws-fix"><span>${k==="watch"?"How to use it":k==="habits"?"Do this":"Fix"}</span> ${esc(x[2])}</p></div>`; }
 function wsMap(){
   const leaf=(k,i,x,cx,y)=>`<g data-wsgo="${k}:${i}" style="cursor:pointer"><rect x="${cx}" y="${y}" width="150" height="24" rx="7" fill="var(--panel)" stroke="${wsCol(k)}" stroke-opacity=".55"/><text x="${cx+8}" y="${y+16}" font-size="11" fill="var(--text)">${wsNum(k,i)} ${esc(x[0])}</text></g>`;
@@ -2956,15 +2988,15 @@ function wsMap(){
 }
 function renderWisdom(){
   if(S.open!=="__wise") return;
-  const t=S.ws.tab; let body="";
+  const t=S.wis.tab; let body="";
   if(t==="today"){ const [k,i,x]=WS_ALL[wsDay()];
     body=`<div class="card ws-today" style="--c:${wsCol(k)}"><span class="coil-lbl">Wisdom of the day · ${wsNum(k,i)} of 20</span>${wsItem(k,i,x)}<div class="nv-btns"><button class="ghost" data-wsskip="-1">‹ Previous</button><button class="ghost" data-wsskip="1">Next ›</button></div></div>
       <div class="card"><b>The core rule</b><p class="hint" style="color:var(--text)">Stay invested, stay diversified, keep costs low, and decide your crash plan before the crash. Most investors lose money through their own behavior, not through the market.</p></div>
       <div class="card"><b>Right now, check</b><p class="hint">Is the 10-year Treasury yield above 1 ÷ the Nasdaq-100's forward P/E? If so, stocks are paying less than bonds and need earnings growth to hold up. Watch the next big-tech earnings and the Fed meeting.</p></div>`; }
   else if(t==="map") body=`<div class="card">${wsMap()}<p class="hint">Tap any box to read that lesson.</p></div>`;
   else if(t==="traps"||t==="habits"||t==="watch"){ const L=t==="traps"?WS_TRAPS:t==="habits"?WS_HABITS:WS_WATCH; body=`<div class="card" style="gap:0">${L.map((x,i)=>wsItem(t,i,x)).join("")}</div>`; }
-  else if(t==="check"){ const n=WS_CHECK.filter((_,i)=>S.ws.chk[i]).length;
-    body=`<div class="card" style="gap:2px"><p class="hint">Go through this before any new buy. ${n}/${WS_CHECK.length} checked.</p>${WS_CHECK.map((q,i)=>`<label class="ws-chk"><input type="checkbox" data-wschk="${i}" ${S.ws.chk[i]?"checked":""}><span>${esc(q)}</span></label>`).join("")}
+  else if(t==="check"){ const n=WS_CHECK.filter((_,i)=>S.wis.chk[i]).length;
+    body=`<div class="card" style="gap:2px"><p class="hint">Go through this before any new buy. ${n}/${WS_CHECK.length} checked.</p>${WS_CHECK.map((q,i)=>`<label class="ws-chk"><input type="checkbox" data-wschk="${i}" ${S.wis.chk[i]?"checked":""}><span>${esc(q)}</span></label>`).join("")}
       <p class="hint" style="margin-top:8px;color:${n===WS_CHECK.length?"var(--gain)":"var(--muted)"}">${n===WS_CHECK.length?"All clear. You've done your homework.":"Anything unchecked is a reason to wait or buy smaller."}</p><button class="ghost" data-wsreset>Clear checklist</button></div>`; }
   else if(t==="plan"){ const p=LS.get("crashPlan",{});
     body=`<div class="card"><p class="hint">Fill this in while markets are calm. It saves on this device as you type.</p>${WS_PLAN.map(([k,l])=>`<label class="ws-pl"><span>${esc(l)}</span><input type="text" data-wsplan="${k}" value="${esc(p[k]||"")}" placeholder="…" autocomplete="off"></label>`).join("")}</div>`; }
@@ -2973,7 +3005,7 @@ function renderWisdom(){
     ${body}
     <p class="hint">Figures are rounded, widely cited historical averages. General education, not investment advice.</p>`;
 }
-function openWisdom(){ S.ws=S.ws||{skip:0,chk:{}}; S.ws.tab=LS.get("wsTab","today"); S.open="__wise"; renderWisdom(); showSheet(); }
+function openWisdom(){ S.wis=S.wis||{skip:0,chk:{}}; S.wis.tab=LS.get("wsTab","today"); S.open="__wise"; renderWisdom(); showSheet(); }
 /* ---------- 🎓 Learn & protect: options basics, covered calls, ways to protect a portfolio, a payoff calculator ---------- */
 const LN_TABS=[["start","🎓 Options 101"],["cc","📞 Covered calls"],["protect","🛡️ Protect"],["calc","🧮 Calculator"],["mine","🐺 My holdings"]];
 const LN_BASICS=[
@@ -3096,6 +3128,127 @@ function renderLearn(){
     <p class="hint">General education, not investment advice. Options can lose money fast and aren't right for everyone: read your broker's options disclosure (Characteristics and Risks of Standardized Options) first.</p>`;
 }
 function openLearn(tab){ S.ln=S.ln||{c:LS.get("lnCalc",{kind:"cc"})}; if(!LN_KINDS[S.ln.c.kind]) S.ln.c.kind="cc"; S.ln.tab=tab||LS.get("lnTab","start"); S.open="__learn"; renderLearn(); showSheet(); }
+/* ---------- 🔔 Alerts center: one place for price alerts, big-move alerts, holdings, earnings heads-ups and notifications ---------- */
+const owned=()=>[...new Set(plotSyms().concat(Object.keys(S.holdings||{}).filter(x=>S.holdings[x]>0)))];
+const alertSyms=()=>[...new Set(S.list.concat(Object.keys(S.alerts||{}), S.alHold?owned():[]))];
+function bell(msg,tag){
+  toast(msg); beep(); S.alLog=[{t:Date.now(),m:msg}].concat(S.alLog||[]).slice(0,40); LS.set("alLog",S.alLog);
+  if(S.notify&&"Notification" in window&&Notification.permission==="granted"&&document.hidden){
+    const o={body:msg,tag:tag||msg,icon:"icon-192.png"}, plain=()=>{ try{ new Notification("GoldRabbit",o); }catch(e){} };
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification?r.showNotification("GoldRabbit",o):plain()).catch(plain); else plain(); }
+  if(S.open==="__alerts") renderAlerts();
+}
+// stocks with alerts that aren't streaming (holdings, or symbols off the watchlist) get a fresh quote every 2 minutes while the market is open
+async function pollAlerts(){
+  if(S.alPolling) return; const st=marketState(); if(st.phase==="closed") return;
+  const xs=alertSyms().filter(s=>!S.list.includes(s)&&!S.extra.has(s)).slice(0,25); if(!xs.length) return;
+  S.alPolling=1; try{ for(const s of xs){ await loadQuote(s); if(S.quotes[s]) S.quotes[s].at=Date.now(); checkAlerts(s); checkMove(s); } } finally{ S.alPolling=0; }
+}
+function earnSoon(days=14){ const map=S.earnings.map||{}, t=today(), lim=etISO(new Date(Date.now()+days*864e5));
+  return owned().map(x=>({x,e:map[x]})).filter(o=>o.e&&o.e.date>=t&&o.e.date<=lim).sort((a,b)=>a.e.date<b.e.date?-1:1); }
+const erWhen=e=>`${e.date===today()?"today":dShort(e.date)}${e.hour==="bmo"?" before the open":e.hour==="amc"?" after the close":""}`;
+function renderAlerts(){
+  if(S.open!=="__alerts") return;
+  const syms=alertSyms(), all=[...new Set(syms.concat(owned()))].sort(), A=S.alerts||{}, sel=S.alSel&&all.includes(S.alSel)?S.alSel:all[0]||"", p=sel?pxNow(sel):null, cur=A[sel]||{};
+  const tog=(k,on,l)=>`<button data-altog="${k}" aria-pressed="${!!on}">${on?"✓ ":""}${l}</button>`;
+  const perm="Notification" in window?Notification.permission:"none";
+  const rows=Object.entries(A).filter(([,a])=>a&&(a.above||a.below)).sort((a,b)=>a[0]<b[0]?-1:1).map(([s,a])=>{ const q=pxNow(s), d=v=>q?` <small class="faint">${fmtP((v/q-1)*100)}</small>`:"";
+    const hit=q!=null&&((a.above&&q>=a.above)||(a.below&&q<=a.below));
+    return `<div class="alrow${hit?" hit":""}"><b>${esc(s)}<small>${q?money(fmt$(q)):"—"}</small></b><span>${a.above?`▲ ${money(fmt$(a.above))}${d(a.above)}`:""}${a.above&&a.below?"<br>":""}${a.below?`▼ ${money(fmt$(a.below))}${d(a.below)}`:""}</span>${hit?`<em>🔔 hit</em>`:"<em></em>"}<button class="iconbtn" data-aldel="${esc(s)}" aria-label="Delete ${esc(s)} alert">✕</button></div>`; });
+  const tg=Object.entries(S.targets||{}).flatMap(([s,l])=>(l||[]).filter(t=>!t.fired).map(t=>`<div class="kv"><span>🎯 ${esc(s)} ${t.dir>0?"up to":"down to"}</span><b class="num">${money(fmt$(t.p))}</b></div>`));
+  const er=earnSoon(14), dv=owned().map(x=>({x,n:nextDiv(x)})).filter(o=>o.n&&o.n.ex>=today()&&o.n.ex<=etISO(new Date(Date.now()+30*864e5))).sort((a,b)=>a.n.ex<b.n.ex?-1:1);
+  const log=(S.alLog||[]).slice(0,12);
+  $("sheetIn").innerHTML=`<div class="grab"></div><div class="d-head"><div><h3>🔔 Alerts</h3><p>Price alerts, big moves and heads-ups. Saved on this device.</p></div><button class="iconbtn close" data-close aria-label="Close">✕</button></div>
+    <div class="card"><h4>Add or change an alert</h4>
+      ${all.length?`<div class="lngrid"><label class="lnf"><span>Stock</span><select class="field" id="alSym">${all.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
+        <label class="lnf"><span>Alert above${p?` · now ${fmt$(p)}`:""}</span><input class="field" id="alUp" inputmode="decimal" autocomplete="off" placeholder="${p?(p*1.05).toFixed(2):""}" value="${cur.above||""}"></label>
+        <label class="lnf"><span>Alert below</span><input class="field" id="alDn" inputmode="decimal" autocomplete="off" placeholder="${p?(p*.95).toFixed(2):""}" value="${cur.below||""}"></label></div>
+      ${p?`<div class="chipbar coil-chips" style="margin-top:8px">${[-10,-5,5,10].map(v=>`<button data-alq="${v}">${v>0?"+":"−"}${Math.abs(v)}%</button>`).join("")}</div>`:""}
+      <div class="calc" style="margin-top:8px"><button class="primary" id="alSave">Save alert</button>${cur.above||cur.below?`<button class="ghost" id="alClr">Clear ${esc(sel)}</button>`:""}</div>`:`<p class="hint">Add stocks to your watchlist or holdings first.</p>`}</div>
+    <div class="card"><h4>Your alerts${rows.length?` · ${rows.length}`:""}</h4>${rows.join("")||`<p class="hint">No price alerts yet.</p>`}${tg.length?`<div style="margin-top:6px">${tg.join("")}</div>`:""}</div>
+    <div class="card"><h4>Big move alerts</h4><p class="hint">A heads-up when a stock moves this much in a day, again at each multiple (3%, 6%, 9%…).</p>
+      <div class="chipbar coil-chips">${[0,2,3,5,10].map(v=>`<button data-almv="${v}" aria-pressed="${S.moveAlert===v}">${v?v+"%":"Off"}</button>`).join("")}</div>
+      <div class="chipbar coil-chips" style="margin-top:8px">${tog("alHold",S.alHold,"Watch my holdings too")}${tog("alEarn",S.alEarn!==false,"Earnings heads-up")}${tog("sound",S.sound,"Chime")}${tog("notify",S.notify&&perm==="granted","Pop-up notifications")}</div>
+      <p class="hint" style="font-size:11.5px">${perm==="denied"?"Notifications are blocked for this site. Allow them in your browser's site settings to turn this on.":perm==="none"?"This browser can't show notifications. On iPhone, add GoldRabbit to your Home Screen first.":"Pop-ups show when the app is open in the background (another tab or app). Alerts only run while GoldRabbit is open somewhere: there's no server watching for you."}</p></div>
+    ${er.length||dv.length?`<div class="card"><h4>Coming up for what you own</h4>${er.map(o=>`<div class="kv"><span>📣 <b>${esc(o.x)}</b> earnings</span><b class="num">${erWhen(o.e)}</b></div>`).join("")}${dv.map(o=>`<div class="kv"><span>💵 <b>${esc(o.x)}</b> ex-dividend${o.n.est?" (est.)":""}</span><b class="num">${dShort(o.n.ex)}</b></div>`).join("")}
+      ${er.length?`<p class="hint" style="font-size:11.5px">Stocks often jump 5 to 10% on earnings. Selling a covered call or setting a tight stop just before the report is riskier than usual.</p>`:""}</div>`:""}
+    <div class="card"><h4>Recent alerts</h4>${log.map(l=>`<div class="kv"><span>${esc(l.m)}</span><small class="faint" style="white-space:nowrap">${new Date(l.t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</small></div>`).join("")||`<p class="hint">Nothing has fired yet.</p>`}${log.length?`<button class="ghost" id="alLogClr" style="align-self:flex-start;margin-top:6px">Clear history</button>`:""}</div>`;
+}
+function openAlerts(){ S.open="__alerts"; renderAlerts(); showSheet(); owned().filter(x=>!S.divs[x]).slice(0,12).reduce((pr,x)=>pr.then(()=>loadDivs(x)),Promise.resolve()).then(()=>renderAlerts()); }
+
+/* ---------- 🩺 Portfolio checkup: mix and concentration, stress test, dividend income ---------- */
+const CK_TABS=[["mix","🧺 Mix"],["stress","🌩️ Stress test"],["income","💵 Income"]];
+const ckGroup=ind=>{ const s=(ind||"").trim(); if(!s) return "Other / funds";
+  if(/Semicon/i.test(s)) return "Semiconductors"; if(/Tech|Software|Internet|Communic|Telecom|Media|Electr/i.test(s)) return "Tech & media";
+  if(/Bank|Financ|Insur|Capital/i.test(s)) return "Financials"; if(/Energy|Oil|Gas|Utilit/i.test(s)) return "Energy & utilities";
+  if(/Pharma|Biotech|Health|Life Sci|Medical/i.test(s)) return "Health care"; if(/Retail|Consumer|Food|Beverage|Hotel|Restaur|Leisure|Auto|Textile|Tobacco/i.test(s)) return "Consumer";
+  if(/Aerospace|Defense|Machinery|Industrial|Construct|Transport|Airline|Logistic|Building|Packag|Chemic|Metal|Mining|Material/i.test(s)) return "Industrials & materials";
+  if(/Real Estate|REIT/i.test(s)) return "Real estate"; return s; };
+const CK_TECH=g=>g==="Tech & media"||g==="Semiconductors";
+// [name, market move %, extra shock for tech/semis, extra for energy, story]
+const CK_SCEN=[["Normal dip","−10% market",-10,0,0,"A routine pullback. Happens about once a year."],
+  ["Correction","−20% market",-20,0,0,"Like late 2018 or the 2025 tariff scare."],
+  ["Bear market","−35% market",-35,0,0,"Like 2020's COVID crash or a typical recession."],
+  ["Tech wreck","Tech −35%, rest −10%",-10,-25,0,"Like 2000 or 2022, when expensive tech fell much harder."],
+  ["Oil shock","Market −8%, energy +20%",-8,-4,28,"Like 2022 or 1990: energy rallies, everything else slips."],
+  ["2008 replay","−50% market",-50,0,0,"The worst bear in 80 years. Took 4 years to recover."]];
+function ckRows(){
+  const rows=owned().map(x=>{ const p=pxNow(x), n=(S.plot[x]||S.holdings[x]||0), v=p?p*n:0, A=analytics(x), m=(S.metric[x]&&S.metric[x].m)||{};
+    const beta=A&&A.beta!=null&&isFinite(A.beta)?.67*A.beta+.33:typeof m.beta==="number"?m.beta:1, d=divInfo(x), g=ckGroup(S.profile[x]&&S.profile[x].industry);
+    const dps=d.dps!=null?d.dps:(d.yield&&p?d.yield/100*p:0); return {x,p,n,v,beta:Math.max(-.5,Math.min(3,beta)),betaEst:!(A&&A.beta!=null),g,dps,inc:dps*n}; }).filter(o=>o.v>0).sort((a,b)=>b.v-a.v);
+  const tot=rows.reduce((s,o)=>s+o.v,0)||1; rows.forEach(o=>o.w=o.v/tot); return {rows,tot};
+}
+const ckBar=(w,c="var(--accent)")=>`<span class="ckbar"><i style="width:${Math.max(1,Math.min(100,w*100)).toFixed(1)}%;background:${c}"></i></span>`;
+function ckMix({rows,tot}){
+  const cap=S.ck.cap, grp={}; rows.forEach(o=>{ grp[o.g]=(grp[o.g]||0)+o.w; }); const G=Object.entries(grp).sort((a,b)=>b[1]-a[1]);
+  const top=k=>rows.slice(0,k).reduce((s,o)=>s+o.w,0), eff=1/rows.reduce((s,o)=>s+o.w*o.w,0), over=rows.filter(o=>o.w>cap/100);
+  const grade=eff>=15?["A","Well spread out","tup"]:eff>=8?["B","Reasonably spread","tup"]:eff>=4?["C","Concentrated","warn"]:["D","Very concentrated","tdown"];
+  const trim=over.map(o=>{ const sell=(o.w-cap/100)*tot; return `<div class="kv"><span><b>${esc(o.x)}</b> ${(o.w*100).toFixed(1)}% → ${cap}%</span><b class="num">sell ≈ ${money(fmt$(sell,0))}</b></div>`; });
+  return `<div class="card"><div class="ckgrade"><span class="${grade[2]}">${grade[0]}</span><div><b>${grade[1]}</b><small>Your money acts like ${eff.toFixed(1)} equal-sized stocks. Top holding ${(top(1)*100).toFixed(0)}%, top 3 ${(top(3)*100).toFixed(0)}%, top 5 ${(top(5)*100).toFixed(0)}%.</small></div></div>
+      <p class="hint">${eff<8?"A few stocks drive most of your result. One bad earnings report can hit hard: see the Stress test tab and Learn & protect for ways to cushion it.":"No single stock dominates. Keep an eye on sectors below: stocks in the same group tend to fall together."}</p></div>
+    <div class="section-h"><h2>By sector</h2><small>${G.length} group${G.length>1?"s":""}</small></div>
+    <div class="card">${G.map(([g,w])=>`<div class="ckrow"><span>${esc(g)}</span>${ckBar(w,w>.4?"var(--loss)":"var(--accent)")}<b class="num">${(w*100).toFixed(1)}%</b></div>`).join("")}
+      ${G[0]&&G[0][1]>.4?`<p class="hint">⚠️ ${(G[0][1]*100).toFixed(0)}% sits in ${esc(G[0][0])}. Many planners keep any one sector under about 25 to 40%.</p>`:""}</div>
+    <div class="section-h"><h2>Rebalance helper</h2><small>cap each stock at</small></div>
+    <div class="card"><div class="chipbar coil-chips">${[10,15,20,25,33].map(v=>`<button data-ckcap="${v}" aria-pressed="${cap===v}">${v}%</button>`).join("")}</div>
+      ${trim.length?trim.join("")+`<p class="hint">Selling a winner in a taxable account can trigger capital gains tax. Alternatives: put new money into the smaller positions, or use a collar to protect the big one without selling.</p>`:`<p class="hint">✓ Nothing is above ${cap}%.</p>`}</div>
+    <div class="section-h"><h2>Holdings by weight</h2></div>
+    <div class="card">${rows.map(o=>`<div class="ckrow"><span><b>${esc(o.x)}</b> <small>${esc(o.g)}</small></span>${ckBar(o.w,o.w>cap/100?"var(--loss)":"var(--blue)")}<b class="num">${(o.w*100).toFixed(1)}%</b></div>`).join("")}</div>`;
+}
+function ckHit(o,sc){ const t=CK_TECH(o.g), e=o.g==="Energy & utilities"; return Math.max(-95,o.beta*sc[2]+(t?sc[3]:0)+(e?sc[4]:0)); }
+function ckStress({rows,tot}){
+  const res=CK_SCEN.map(sc=>{ const loss=rows.reduce((s,o)=>s+o.v*ckHit(o,sc)/100,0); return {sc,loss,pct:loss/tot*100}; });
+  const i=Math.min(S.ck.sc,res.length-1), R=res[i], worst=rows.map(o=>({o,h:ckHit(o,R.sc)})).sort((a,b)=>a.h*a.o.v-b.h*b.o.v).slice(0,6), wb=rows.reduce((s,o)=>s+o.w*o.beta,0), est=rows.filter(o=>o.betaEst).length;
+  const mx=Math.max(...res.map(r=>Math.abs(r.pct)),1);
+  return `<div class="card"><p class="hint" style="color:var(--text)">Your portfolio's beta is <b>${wb.toFixed(2)}</b>: when the S&P 500 moves 1%, your stocks have tended to move about ${wb.toFixed(2)}%. ${wb>1.2?"That's more aggressive than the market, so drops hit harder.":wb<.8?"That's calmer than the market.":"About the same as the market."}</p></div>
+    <div class="card">${res.map((r,k)=>`<button class="ckscen" data-cksc="${k}" aria-pressed="${k===i}"><span><b>${esc(r.sc[0])}</b><small>${esc(r.sc[1])}</small></span>${ckBar(Math.abs(r.pct)/mx,r.pct<0?"var(--loss)":"var(--gain)")}<b class="num ${tcls(r.pct)}">${fmtP(r.pct)}<small>${money(sgn$(r.loss))}</small></b></button>`).join("")}</div>
+    <div class="card"><h4>${esc(R.sc[0])}: ${esc(R.sc[5])}</h4><p class="hint">You'd go from ${money(fmt$(tot,0))} to about ${money(fmt$(tot+R.loss,0))}. Hit hardest:</p>
+      ${worst.map(({o,h})=>`<div class="kv"><span><b>${esc(o.x)}</b> <small class="faint">beta ${o.beta.toFixed(2)}${o.betaEst?" est.":""}</small></span><b class="num ${tcls(h)}">${fmtP(h)} · ${money(sgn$(o.v*h/100))}</b></div>`).join("")}
+      <p class="hint" style="font-size:11.5px">Estimates from each stock's beta over the last year, nudged toward 1 as analysts do${est?` (${est} without enough history use their reported beta or 1.0)`:""}. Real crashes don't follow formulas: correlations jump and single stocks can fall much further.</p>
+      <button class="ghost" data-cklearn>🛡️ Ways to cushion a drop</button></div>`;
+}
+function ckIncome({rows,tot}){
+  const payers=rows.filter(o=>o.inc>0).sort((a,b)=>b.inc-a.inc), inc=payers.reduce((s,o)=>s+o.inc,0);
+  if(!payers.length) return `<div class="card"><p class="hint">${rows.some(o=>!S.metric[o.x])?"Dividend data is still loading.":"None of your holdings pay a dividend."}</p></div>`;
+  return `<div class="card"><div class="stats">${[["A year",money(fmt$(inc,0))],["A month, avg",money(fmt$(inc/12,0))],["Portfolio yield",(inc/tot*100).toFixed(2)+"%"]].map(([l,v])=>`<div class="stat"><small>${l}</small><b class="num">${v}</b></div>`).join("")}</div>
+      <p class="hint">Based on each company's current yearly dividend per share. ${payers.length} of ${rows.length} holdings pay.</p></div>
+    <div class="card">${payers.map(o=>{ const n=nextDiv(o.x), y=o.p?o.dps/o.p*100:0; return `<div class="ckrow"><span><b>${esc(o.x)}</b> <small>${y.toFixed(2)}%${n?` · ex ${dShort(n.ex)}${n.est?"*":""}`:""}</small></span>${ckBar(o.inc/payers[0].inc,"var(--gain)")}<b class="num">${money(fmt$(o.inc,0))}</b></div>`; }).join("")}
+      <p class="hint" style="font-size:11.5px">Own shares before the ex-dividend date to get the next payment. * estimated date.</p></div>`;
+}
+function renderCheckup(){
+  if(S.open!=="__checkup") return;
+  const t=S.ck.tab, D=ckRows(), wait=S.ck.loading&&owned().some(x=>!S.daily[x]&&S.tdKey);
+  const body=!D.rows.length?`<div class="card"><p class="hint">Add your holdings on the StockPlotter tab first. They stay on this device.</p></div>`:t==="stress"?ckStress(D):t==="income"?ckIncome(D):ckMix(D);
+  const ask=D.rows.length?`Give my stock portfolio a checkup. Holdings by weight, sector and beta:\n${D.rows.slice(0,25).map(o=>`${o.x} ${(o.w*100).toFixed(1)}% · ${o.g} · beta ${o.beta.toFixed(2)}`).join("\n")}\n\nIn plain English: how concentrated is it, how might it behave in a 20% market drop, which sectors am I missing, and what practical steps (rebalancing, diversifying, hedging) would make it sturdier? Percentages only, I won't share dollar amounts.`:"";
+  $("sheetIn").innerHTML=`<div class="grab"></div><div class="d-head"><div><h3>🩺 Portfolio checkup</h3><p>How spread out you are, what a crash could do, and your dividend income</p></div><button class="iconbtn close" data-close aria-label="Close">✕</button></div>
+    <div class="chipbar coil-chips">${CK_TABS.map(([k,l])=>`<button data-cktab="${k}" aria-pressed="${t===k}">${l}</button>`).join("")}</div>
+    ${wait?`<p class="hint">⏳ Loading price history for your holdings…</p>`:""}${body}
+    ${ask?`<a class="claude" href="${esc(claudeURL(ask))}" target="_blank" rel="noopener">✨ Ask Claude for a portfolio checkup</a><p class="hint" style="font-size:11px">Claude gets tickers, weights, sectors and beta only: never share counts or dollar amounts.</p>`:""}
+    <p class="hint">General education, not investment advice. Dollar figures stay on this device.</p>`;
+}
+function openCheckup(tab){ S.ck=S.ck||{cap:LS.get("ckCap",20),sc:1}; S.ck.tab=tab||LS.get("ckTab","mix"); S.ck.loading=1; S.open="__checkup"; renderCheckup(); showSheet();
+  const xs=owned(); (async()=>{ for(const x of xs){ if(S.open!=="__checkup") return; if(!S.profile[x]||!S.metric[x]){ await loadStatic(x); renderCheckup(); } }
+    await ensureData(xs.concat(["SPY"]),{daily:true}); S.ck.loading=0; renderCheckup(); for(const x of xs.slice(0,30)){ if(S.open!=="__checkup") return; if(!S.divs[x]&&pays(x)){ await loadDivs(x); renderCheckup(); } } })(); }
 /* ---------- Spring Coil: price below both the 50-day and 200-day averages ---------- */
 // popular large caps scanned on top of the watchlist and every theme
 const COIL_EXTRA=["AAPL","MSFT","NVDA","AMZN","GOOGL","META","TSLA","AVGO","BRK.B","JPM","V","MA","UNH","LLY","JNJ","PG","KO","PEP","WMT","COST","HD","MCD","NKE","SBUX","DIS","NFLX","ADBE","CRM","ORCL","INTC","AMD","QCOM","TXN","CSCO","IBM","PYPL","BA","CAT","DE","GE","MMM","UPS","FDX","PFE","MRK","ABBV","BMY","CVS","T","VZ","TGT","LOW","GS","MS","BAC","WFC","C","XOM","CVX","F","GM","UBER","ABNB","SHOP","PLTR"];
@@ -4379,7 +4532,7 @@ function renderPlot(force){
     </div>`;
   $("plotRest").innerHTML=`<div id="pTable"></div>
     ${log.length?`<div class="section-h"><h2>Close log</h2><small>logged after each close</small></div><div class="card" style="background:var(--panel)">${log.map(([d,o],i)=>{ const pv=log[i+1], ch=pv?(o.v/pv[1].v-1)*100:null; return `<div class="kv"><span>${new Date(d+"T12:00:00").toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}</span><b class="num">${money(fmt$(o.v,0))}${ch!=null?` <span class="${tcls(ch)}">${fmtP(ch)}</span>`:""}</b></div>`; }).join("")}</div>`:""}
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-pedit>✎ Edit holdings</button><button class="ghost" data-ppriv>${S.priv?"Show $":"Hide $"}</button><button class="ghost" data-pcopy>Copy list</button><button class="ghost" data-plearn>🛡️ Protect & options</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-pedit>✎ Edit holdings</button><button class="ghost" data-ppriv>${S.priv?"Show $":"Hide $"}</button><button class="ghost" data-pcopy>Copy list</button><button class="ghost" data-plearn>🛡️ Protect & options</button><button class="ghost" data-pcheck>🩺 Checkup</button></div>
     <p class="hint">🔒 Holdings are saved only on this device (and in your private setup link), never in the app's code or sent anywhere except the ticker symbols needed to fetch prices. Not investment advice.</p>`;
   if(n) plotSel(); else { $("pTable").innerHTML=""; plotSelNoHist(); }
   renderPlotPro();
@@ -4436,6 +4589,7 @@ function wirePlot(){
     const so=e.target.closest("[data-psort]"); if(so){ S.psort=so.dataset.psort; LS.set("psort",S.psort); plotSel(); return; }
     const pn=e.target.closest("[data-pn]"); if(pn){ S.pN=+pn.dataset.pn; LS.set("pN",S.pN); plotSel(); return; }
     if(e.target.closest("[data-plearn]")){ openLearn("mine"); return; }
+    if(e.target.closest("[data-pcheck]")){ openCheckup(); return; }
     const vw=e.target.closest("[data-pview]"); if(vw){ S.pview=vw.dataset.pview; LS.set("pview",S.pview); plotSel(); return; }
     const hn=e.target.closest("[data-pheatn]"); if(hn){ S.pheatN=+hn.dataset.pheatn; LS.set("pheatN",S.pheatN); bust(); return; }
     const md=e.target.closest("[data-pmond]"); if(md){ S.pmonD=md.dataset.pmond==="1"; LS.set("pmonD",S.pmonD); bust(); return; }
