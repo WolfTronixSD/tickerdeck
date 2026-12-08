@@ -20,7 +20,8 @@
 <title>GoldRabbit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<!-- fonts load in the background: a slow or blocked font server must never hold up the app (it used to freeze startup until it timed out) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
   color-scheme:dark;
@@ -876,6 +877,22 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .ckrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) auto;gap:10px;align-items:center;padding:7px 0;font-size:13.5px}.ckrow small{color:var(--muted);font-size:11.5px}.ckrow>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ckrow>b{min-width:52px;text-align:right}
 .ckscen{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(50px,1fr) auto;gap:10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:9px 6px;text-align:left;cursor:pointer;min-height:52px;border-radius:10px}.ckscen:last-child{border-bottom:0}.ckscen[aria-pressed="true"]{background:var(--accent-bg)}.ckscen span small{display:block;font-size:11.5px;color:var(--muted)}.ckscen>b{text-align:right;font-size:14px}.ckscen>b small{display:block;font-size:11px;font-weight:400}
 .ckgrade{display:flex;gap:14px;align-items:center}.ckgrade>span{flex:none;width:52px;height:52px;border-radius:14px;border:2px solid currentColor;display:grid;place-items:center;font:800 26px var(--mono)}.ckgrade .warn{color:var(--accent)}.ckgrade small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+.rchead{display:flex;gap:12px;align-items:center}.rcmedal{font-size:34px;flex:none}.rchead small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.rclanes{display:flex;flex-direction:column;gap:8px;margin-top:12px}.rclane{display:grid;grid-template-columns:86px minmax(0,1fr) 74px;gap:8px;align-items:center;font-size:13px}.rclane>b{text-align:right}
+.rctrack{position:relative;height:28px;border-radius:8px;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 14px);border:1px solid var(--line)}.rctrack em{position:absolute;top:1px;font-style:normal;font-size:20px;transition:left .6s ease}.rczero{position:absolute;top:0;bottom:0;width:2px;background:var(--muted);opacity:.5}
+.rcsvg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}.rcleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}.rcleg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.rcmonths{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}.rcmonths>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;background:var(--ink);border:1px solid var(--line)}.rcmonths small{font-size:10.5px;color:var(--muted)}.rcmonths .rcw{color:var(--gain)}.rcmonths .rcl{color:var(--loss)}
+.ckrisk{display:flex;gap:14px;align-items:center;margin-bottom:6px}.ckgauge{width:170px;flex:none;height:auto}.ckrisk b{font-size:18px;display:block}.ckrisk small{color:var(--muted);font-size:12.5px}.ckrisk .warn{color:var(--accent)}.ckscore{display:block;font:800 34px/1 var(--mono);color:var(--text);margin-bottom:4px}.ckscore small{font-size:14px;color:var(--muted)}
+.linkbtn{background:none;border:0;color:var(--accent);font-weight:700;padding:0;font-size:inherit;cursor:pointer}
+.btnlink{display:inline-flex;align-items:center;text-decoration:none;color:var(--text)}
+.rctext{white-space:pre-wrap;font:12px/1.5 var(--mono);background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;max-height:220px;overflow:auto;user-select:text}
+.wladd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}.wladd .field{height:44px;font-size:15px;min-width:0}
+.wlrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.1fr) auto;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer;border-radius:8px}.wlrow:hover{background:rgba(255,255,255,.03)}
+.wlrow>div{min-width:0;display:flex;flex-direction:column;gap:2px}.wlrow small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wlrow small.tup{color:var(--gain)}.wlrow small.tdown{color:var(--loss)}
+.wlrow.hit{background:var(--gain-bg)}.wlact{flex-direction:row!important;gap:4px!important}.wlown{display:inline!important;font-size:10px!important;padding:1px 6px;border-radius:99px;background:var(--blue-bg);color:var(--blue)!important}
+.wled{padding:10px 4px 12px;border-bottom:1px solid var(--line)}
+.ckwhy{display:block;white-space:normal}
+@media(max-width:520px){.wladd{grid-template-columns:1fr 1fr}.wladd button{grid-column:1/-1}.wlrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.wlrow>.wlact{grid-row:1;grid-column:3}.wlrow>div:nth-child(3){grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px}.wlrow>div:nth-child(3) .ckbar{flex:1 1 100%}}
 @media (hover:hover){.ckscen:hover{background:var(--accent-bg)}}
 </style>
 </head>
@@ -942,6 +959,10 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
     <button id="learnBtn">🎓 Learn & protect</button>
     <button id="alertsBtn">🔔 Alerts</button>
     <button id="checkBtn">🩺 Portfolio checkup</button>
+    <button id="raceBtn">🏁 Benchmark race</button>
+    <button id="riskBtn">⚡ Risk meter</button>
+    <button id="recapBtn">📰 Daily recap</button>
+    <button id="watchBtn">👀 Watchlist</button>
     <button id="refreshBtn">⟳ Refresh</button>
     <button id="shareBtn">⇪ Share summary</button>
     <button id="briefBtn">☕ Briefing</button>
@@ -1941,6 +1962,31 @@ function wire(){
   $("learnBtn").addEventListener("click",()=>openLearn());
   $("alertsBtn").addEventListener("click",openAlerts); $("checkBtn").addEventListener("click",()=>openCheckup());
   setInterval(pollAlerts,120000); setTimeout(pollAlerts,30000);
+  $("raceBtn").addEventListener("click",openRace); $("riskBtn").addEventListener("click",()=>openCheckup("risk"));
+  $("recapBtn").addEventListener("click",openRecap); $("watchBtn").addEventListener("click",openWatch);
+  setInterval(recapTick,60000); setTimeout(recapTick,20000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) setTimeout(recapTick,3000); });
+  $("sheet").addEventListener("click",e=>{ if(S.open!=="__race") return; const b=e.target.closest("[data-rcp]"); if(b){ S.race.p=b.dataset.rcp; LS.set("raceP",S.race.p); renderRace(); } });
+  $("sheet").addEventListener("pointermove",e=>{ if(S.open==="__race") raceHover(e); });
+  $("sheet").addEventListener("click",e=>{ if(S.open!=="__recap") return;
+    const tg=e.target.closest("[data-rctog]"); if(tg){ const k=tg.dataset.rctog;
+      if(k==="pct"){ S.rc.pct=!S.rc.pct; LS.set("rcPct",S.rc.pct); renderRecap(); return; }
+      if(S.rc.auto&&"Notification" in window&&Notification.permission==="granted"){ S.rc.auto=false; LS.set("rcAuto",false); renderRecap(); toast("Daily recap pop-up off"); return; }
+      if(!("Notification" in window)) return toast("This browser can't show notifications");
+      Promise.resolve(Notification.requestPermission()).then(r=>{ S.rc.auto=r==="granted"; LS.set("rcAuto",S.rc.auto); toast(S.rc.auto?"Your recap will pop up after each close":"Notifications not allowed"); renderRecap(); recapTick(); }); return; }
+    if(e.target.closest("#rcCopy")){ const t=$("rcText").textContent; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Recap copied"),()=>{ const r=document.createRange(); r.selectNodeContents($("rcText")); const sl=getSelection(); sl.removeAllRanges(); sl.addRange(r); toast("Selected: press Ctrl+C to copy"); }); return; }
+    const r=e.target.closest("[data-sym]"); if(r&&price(r.dataset.sym)!=null) openDetail(r.dataset.sym); });
+  $("sheet").addEventListener("input",e=>{ if(S.open==="__recap"&&e.target.id==="rcMail"){ S.rc.mail=e.target.value.trim(); LS.set("rcMail",S.rc.mail); const a=$("rcEmail"); if(a) a.href=a.href.replace(/^mailto:[^?]*/,"mailto:"+encodeURIComponent(S.rc.mail)); } });
+  $("sheet").addEventListener("submit",e=>{ if(S.open==="__watch"&&e.target.id==="wlAdd"){ e.preventDefault(); wlAdd($("wlSym").value,$("wlTgt").value); } });
+  $("sheet").addEventListener("click",e=>{ if(S.open!=="__watch") return;
+    const ed=e.target.closest("[data-wledit]"); if(ed){ ["wlT","wlN"].forEach(id=>{ const f=$(id); if(f) f.remove(); }); S.wlEdit=S.wlEdit===ed.dataset.wledit?null:ed.dataset.wledit; renderWatch(); const f=$("wlT"); if(f) f.focus(); return; }
+    const dl=e.target.closest("[data-wldel]"); if(dl){ const x=dl.dataset.wldel; wlSetTarget(x,null); delete S.wl[x]; wlSave(); renderWatch(); toast("Removed "+x); return; }
+    const q=e.target.closest("[data-wlq]"); if(q){ const p=pxNow(S.wlEdit); if(p) $("wlT").value=(p*(1+q.dataset.wlq/100)).toFixed(2); return; }
+    if(e.target.closest("#wlTSave")){ const x=S.wlEdit, t=parseFloat($("wlT").value); S.wl[x].note=$("wlN").value.trim().slice(0,60); if(!(t>0)) return toast("Type a target price");
+      wlSetTarget(x,t); S.wlEdit=null; renderWatch(); toast(`Target saved for ${x}`); if(!S.list.includes(x)) pollAlerts(); return; }
+    if(e.target.closest("#wlTClr")){ wlSetTarget(S.wlEdit,null); S.wlEdit=null; renderWatch(); return; }
+    if(e.target.closest("#wlTX")){ S.wlEdit=null; renderWatch(); return; }
+    if(e.target.closest(".wled")) return;
+    const r=e.target.closest("[data-wlsym]"); if(r&&price(r.dataset.wlsym)!=null) openDetail(r.dataset.wlsym); });
   $("sheet").addEventListener("click",e=>{ if(S.open!=="__alerts") return;
     const tg=e.target.closest("[data-altog]"); if(tg){ const k=tg.dataset.altog;
       if(k==="notify"){ if(!("Notification" in window)) return toast("This browser can't show notifications");
@@ -1960,7 +2006,11 @@ function wire(){
     const tb=e.target.closest("[data-cktab]"); if(tb){ S.ck.tab=tb.dataset.cktab; LS.set("ckTab",S.ck.tab); renderCheckup(); $("sheet").scrollTop=0; return; }
     const cp=e.target.closest("[data-ckcap]"); if(cp){ S.ck.cap=+cp.dataset.ckcap; LS.set("ckCap",S.ck.cap); renderCheckup(); return; }
     const sc=e.target.closest("[data-cksc]"); if(sc){ S.ck.sc=+sc.dataset.cksc; renderCheckup(); return; }
+    const wd=e.target.closest("[data-ckwd]"); if(wd){ S.ck.wd=+wd.dataset.ckwd; renderCheckup(); return; }
+    if(e.target.closest("[data-ckwsec]")){ S.ck.wsec=!S.ck.wsec; renderCheckup(); return; }
+    const pk=e.target.closest("[data-ckpick]"); if(pk){ S.ck.wi=pk.dataset.ckpick; renderCheckup(); const w=$("ckWi"); if(w) w.scrollIntoView({block:"center",behavior:"smooth"}); return; }
     if(e.target.closest("[data-cklearn]")) openLearn("protect"); });
+  $("sheet").addEventListener("change",e=>{ if(S.open==="__checkup"&&e.target.id==="ckWi"){ S.ck.wi=e.target.value; renderCheckup(); } });
   $("sheet").addEventListener("click",e=>{ if(S.open!=="__learn") return; const c=S.ln.c, save=()=>LS.set("lnCalc",c), clr=()=>["pk","pp","ck","cp"].forEach(k=>delete c[k]);
     const tb=e.target.closest("[data-lntab]"); if(tb){ S.ln.tab=tb.dataset.lntab; LS.set("lnTab",S.ln.tab); renderLearn(); $("sheet").scrollTop=0; return; }
     const kd=e.target.closest("[data-lnkind]"); if(kd){ c.kind=kd.dataset.lnkind; clr(); save(); renderLearn(); return; }
@@ -2533,8 +2583,9 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden){ clearTim
 setInterval(()=>{ if(!document.hidden&&(!C.ws||C.ws.readyState!==1)) coinsRest(); },60000);
 coinsStart();
 
-const APP_VERSION="3.68";
+const APP_VERSION="3.69";
 const CHANGELOG=[
+  {v:"3.69",date:"2026-12-08",title:"🏁 Benchmark race, ⚡ Risk meter, 📰 Daily recap, 👀 Watchlist",items:["New Home tool, Benchmark race: your portfolio against the S&P 500 and Nasdaq 100 over 1M, 3M, YTD and 1Y on one chart, who's in front, and how many months you beat the S&P","New Risk meter (also a Portfolio checkup tab): one 0 to 100 score from your biggest stock, biggest sector, how spread out you are and how swingy your stocks are, plus \"what if NVDA drops 20%\" with an option for its whole sector to slip too","New Daily recap: the day's result, top gainers and losers, heads-ups and headlines in one summary; copy it, email it from your mail app, or let it pop up on your PC at 4:05 PM ET each trading day","New Watchlist: stocks you don't own yet, each with a target price that rings an alert (also shown in Alerts), sorted by how close they are to your target","Faster start: the app no longer waits for the font server, so a slow connection can't freeze it, and fonts are kept for offline use"]},
   {v:"3.68",date:"2026-12-05",title:"🔔 Alerts and 🩺 Portfolio checkup",items:["New Home tool, Alerts: every price alert in one place, add one for any stock with quick ±5% / ±10% buttons, big-move settings, recent alert history","Alerts can now watch your holdings too (not just the watchlist), and can pop up as notifications when the app is in the background","Earnings heads-up: a banner on the day before and the day of earnings for stocks you own, plus upcoming earnings and ex-dividend dates","New Home tool, Portfolio checkup: concentration grade and sector mix, a rebalance helper, a stress test (dip, correction, bear market, tech wreck, oil shock, 2008) using each stock's beta, and your yearly dividend income","Also on StockPlotter as 🩺 Checkup. Ask Claude gets tickers, weights, sectors and beta only","Fix: Stock wisdom's \"Before you buy\" checklist could break while live prices were streaming"]},
   {v:"3.67",date:"2026-11-27",title:"🎓 Learn & protect",items:["New Home tool, Learn & protect: options in plain English, a covered call guide with pros and cons, and 14 practical ways to protect your money, free ones first","Calculator: see the payoff chart and numbers for a covered call, protective put, collar or cash-secured put on any of your stocks, with premiums estimated from the stock's own moves","My holdings: what insuring each position or earning call income would cost, plus tips. Also on StockPlotter as Protect & options","Ask Claude gets tickers, weights and volatility only, never dollars or share counts"]},
   {v:"3.66",date:"2026-11-24",title:"Checkup and polish",items:["Big PC screens: the app uses more of the width, and every Home tool shows at once instead of in a sideways strip","Desert day (light) theme: heat map, sector and watchlist tiles use dark text on pale colors so they stay readable, and the market-hours bar shows REGULAR again","Heat maps: small tiles no longer cut numbers in half, and hovering a tile shows its full move","Breadth reads 4▲ 4▼ so it fits on one line","Look ahead: official 2027 jobs report and CPI dates from the Bureau of Labor Statistics"]},
@@ -3130,7 +3181,7 @@ function renderLearn(){
 function openLearn(tab){ S.ln=S.ln||{c:LS.get("lnCalc",{kind:"cc"})}; if(!LN_KINDS[S.ln.c.kind]) S.ln.c.kind="cc"; S.ln.tab=tab||LS.get("lnTab","start"); S.open="__learn"; renderLearn(); showSheet(); }
 /* ---------- 🔔 Alerts center: one place for price alerts, big-move alerts, holdings, earnings heads-ups and notifications ---------- */
 const owned=()=>[...new Set(plotSyms().concat(Object.keys(S.holdings||{}).filter(x=>S.holdings[x]>0)))];
-const alertSyms=()=>[...new Set(S.list.concat(Object.keys(S.alerts||{}), S.alHold?owned():[]))];
+const alertSyms=()=>[...new Set(S.list.concat(Object.keys(S.alerts||{}), Object.keys(S.wl||{}), S.alHold?owned():[]))];
 function bell(msg,tag){
   toast(msg); beep(); S.alLog=[{t:Date.now(),m:msg}].concat(S.alLog||[]).slice(0,40); LS.set("alLog",S.alLog);
   if(S.notify&&"Notification" in window&&Notification.permission==="granted"&&document.hidden){
@@ -3177,7 +3228,7 @@ function renderAlerts(){
 function openAlerts(){ S.open="__alerts"; renderAlerts(); showSheet(); owned().filter(x=>!S.divs[x]).slice(0,12).reduce((pr,x)=>pr.then(()=>loadDivs(x)),Promise.resolve()).then(()=>renderAlerts()); }
 
 /* ---------- 🩺 Portfolio checkup: mix and concentration, stress test, dividend income ---------- */
-const CK_TABS=[["mix","🧺 Mix"],["stress","🌩️ Stress test"],["income","💵 Income"]];
+const CK_TABS=[["mix","🧺 Mix"],["risk","⚡ Risk meter"],["stress","🌩️ Stress test"],["income","💵 Income"]];
 const ckGroup=ind=>{ const s=(ind||"").trim(); if(!s) return "Other / funds";
   if(/Semicon/i.test(s)) return "Semiconductors"; if(/Tech|Software|Internet|Communic|Telecom|Media|Electr/i.test(s)) return "Tech & media";
   if(/Bank|Financ|Insur|Capital/i.test(s)) return "Financials"; if(/Energy|Oil|Gas|Utilit/i.test(s)) return "Energy & utilities";
@@ -3238,7 +3289,7 @@ function ckIncome({rows,tot}){
 function renderCheckup(){
   if(S.open!=="__checkup") return;
   const t=S.ck.tab, D=ckRows(), wait=S.ck.loading&&owned().some(x=>!S.daily[x]&&S.tdKey);
-  const body=!D.rows.length?`<div class="card"><p class="hint">Add your holdings on the StockPlotter tab first. They stay on this device.</p></div>`:t==="stress"?ckStress(D):t==="income"?ckIncome(D):ckMix(D);
+  const body=!D.rows.length?`<div class="card"><p class="hint">Add your holdings on the StockPlotter tab first. They stay on this device.</p></div>`:t==="stress"?ckStress(D):t==="income"?ckIncome(D):t==="risk"?ckRisk(D):ckMix(D);
   const ask=D.rows.length?`Give my stock portfolio a checkup. Holdings by weight, sector and beta:\n${D.rows.slice(0,25).map(o=>`${o.x} ${(o.w*100).toFixed(1)}% · ${o.g} · beta ${o.beta.toFixed(2)}`).join("\n")}\n\nIn plain English: how concentrated is it, how might it behave in a 20% market drop, which sectors am I missing, and what practical steps (rebalancing, diversifying, hedging) would make it sturdier? Percentages only, I won't share dollar amounts.`:"";
   $("sheetIn").innerHTML=`<div class="grab"></div><div class="d-head"><div><h3>🩺 Portfolio checkup</h3><p>How spread out you are, what a crash could do, and your dividend income</p></div><button class="iconbtn close" data-close aria-label="Close">✕</button></div>
     <div class="chipbar coil-chips">${CK_TABS.map(([k,l])=>`<button data-cktab="${k}" aria-pressed="${t===k}">${l}</button>`).join("")}</div>
@@ -3249,6 +3300,241 @@ function renderCheckup(){
 function openCheckup(tab){ S.ck=S.ck||{cap:LS.get("ckCap",20),sc:1}; S.ck.tab=tab||LS.get("ckTab","mix"); S.ck.loading=1; S.open="__checkup"; renderCheckup(); showSheet();
   const xs=owned(); (async()=>{ for(const x of xs){ if(S.open!=="__checkup") return; if(!S.profile[x]||!S.metric[x]){ await loadStatic(x); renderCheckup(); } }
     await ensureData(xs.concat(["SPY"]),{daily:true}); S.ck.loading=0; renderCheckup(); for(const x of xs.slice(0,30)){ if(S.open!=="__checkup") return; if(!S.divs[x]&&pays(x)){ await loadDivs(x); renderCheckup(); } } })(); }
+/* ---------- 🏁 Benchmark race: your portfolio against the S&P 500 and Nasdaq 100 ---------- */
+const RC_P=[["1m","1M",21],["3m","3M",63],["ytd","YTD",0],["1y","1Y",252]];
+const RC_L=[["me","You","var(--accent)"],["SPY","S&P 500","#6EA8FF"],["QQQ","Nasdaq 100","#C08BFF"]];
+S.race={p:LS.get("raceP","ytd")}; if(!RC_P.some(r=>r[0]===S.race.p)) S.race.p="ytd";
+// last trading day of each month in the series, so months can be scored one by one
+function raceMonths(days){ const out=[]; days.forEach((o,i)=>{ const m=etISO(new Date(o.t)).slice(0,7), nx=days[i+1]; if(!nx||etISO(new Date(nx.t)).slice(0,7)!==m) out.push({m,o}); }); return out; }
+function raceData(){
+  const P=plotSeries(), d=P.days; if(d.length<3) return {P};
+  const k=S.race.p, r=RC_P.find(x=>x[0]===k)||RC_P[0]; let R;
+  if(k==="ytd"){ const y=+today().slice(0,4), i=d.findIndex(o=>+etISO(new Date(o.t)).slice(0,4)===y); R=i<0?[]:d.slice(Math.max(0,i-1)); } else R=d.slice(Math.max(0,d.length-1-r[2]));
+  if(R.length<2) return {P};
+  const at=(x,o)=>o.live?(price(x)??bmAt(x,o.t)):bmAt(x,o.t), L={me:R.map(o=>(o.g/R[0].g-1)*100)};
+  ["SPY","QQQ"].forEach(x=>{ const b0=bmAt(x,R[0].t); if(b0) L[x]=R.map(o=>{ const b=at(x,o); return b?(b/b0-1)*100:null; }); });
+  // month by month against the S&P 500, last 12 finished months
+  const ms=raceMonths(d.filter(o=>!o.live)), cur=today().slice(0,7), M=[];
+  for(let i=1;i<ms.length;i++){ const a=ms[i-1].o, b=ms[i].o; if(ms[i].m===cur) continue; const s0=bmAt("SPY",a.t), s1=bmAt("SPY",b.t); if(!s0||!s1) continue; M.push({m:ms[i].m,me:(b.g/a.g-1)*100,spy:(s1/s0-1)*100}); }
+  return {P,R,L,M:M.slice(-12)};
+}
+function raceChart(R,L){
+  const W=340,H=210,l=8,rp=58,T=12,B=22, keys=RC_L.filter(([k])=>L[k]), vals=keys.flatMap(([k])=>L[k].filter(v=>v!=null)).concat([0]);
+  let lo=Math.min(...vals), hi=Math.max(...vals); const pad=(hi-lo)*.08||1; lo-=pad; hi+=pad;
+  const X=i=>l+i/(R.length-1)*(W-l-rp), Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const path=a=>a.map((v,i)=>v==null?"":`${i&&a[i-1]!=null?"L":"M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("");
+  // end labels, nudged apart so they don't overlap
+  const ends=keys.map(([k,n,c])=>{ const a=L[k]; let j=a.length-1; while(j>0&&a[j]==null) j--; return {k,n,c,v:a[j],y:Y(a[j])}; }).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<22) ends[i].y=ends[i-1].y+22;
+  const tick=i=>new Date(R[i].t).toLocaleDateString([], {month:"short",day:"numeric"});
+  return `<svg class="rcsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Return chart, your portfolio against the S&P 500 and Nasdaq 100">
+    <line x1="${l}" x2="${W-rp}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+    ${keys.slice().reverse().map(([k,,c])=>`<path d="${path(L[k])}" fill="none" stroke="${c}" stroke-width="${k==="me"?2.6:1.6}" stroke-linejoin="round"/>`).join("")}
+    ${ends.map(e=>`<text x="${W-rp+6}" y="${(e.y+4).toFixed(1)}" fill="${e.c}" font-size="12" font-weight="700" font-family="JetBrains Mono,monospace">${fmtP(e.v).replace(/\.(\d)\d%/,".$1%")}</text>`).join("")}
+    <text x="${l}" y="${H-6}" font-size="10.5" fill="var(--muted)">${tick(0)}</text><text x="${W-rp}" y="${H-6}" font-size="10.5" fill="var(--muted)" text-anchor="end">${R[R.length-1].live?"now":tick(R.length-1)}</text>
+    <line id="rcHair" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-width="1" opacity="0"/>
+  </svg>`;
+}
+function renderRace(){
+  if(S.open!=="__race") return;
+  const has=plotSyms().length, D=has?raceData():{}, R=D.R, L=D.L, rp=RC_P.find(r=>r[0]===S.race.p);
+  let body="";
+  if(!has) body=`<div class="card"><p class="hint">Add your holdings on the StockPlotter tab first. They stay on this device.</p></div>`;
+  else if(!R) body=`<div class="card"><p class="hint">${!S.tdKey?"The race needs price history. Add a free Twelve Data key in Settings to turn it on.":"⏳ Loading price history for your holdings… this takes about a minute the first time."}</p></div>`;
+  else {
+    const fin=RC_L.filter(([k])=>L[k]).map(([k,n,c])=>{ const a=L[k]; let j=a.length-1; while(j>0&&a[j]==null) j--; return {k,n,c,v:a[j]}; }), byV=fin.slice().sort((a,b)=>b.v-a.v);
+    const lo=Math.min(0,...fin.map(f=>f.v)), hi=Math.max(0,...fin.map(f=>f.v)), span=hi-lo||1, me=fin.find(f=>f.k==="me");
+    const lead=byV[0], vsS=fin.find(f=>f.k==="SPY"), gap=vsS?me.v-vsS.v:null, place=byV.indexOf(me);
+    const beat=D.M.filter(m=>m.me>m.spy).length;
+    body=`<div class="card"><div class="rchead"><span class="rcmedal">${["🥇","🥈","🥉"][place]}</span><div><b>${place===0?"You're leading the race":`${esc(lead.n)} is in front`}</b><small>${gap==null?"":gap>=0?`${gap.toFixed(2)} pts ahead of the S&amp;P 500 over ${rp[1]}`:`${Math.abs(gap).toFixed(2)} pts behind the S&amp;P 500 over ${rp[1]}`}</small></div></div>
+        <div class="rclanes">${byV.map(f=>`<div class="rclane"><span>${esc(f.n)}</span><div class="rctrack"><i class="rczero" style="left:${((0-lo)/span*88).toFixed(1)}%"></i><em style="left:${((f.v-lo)/span*88).toFixed(1)}%">🏇</em></div><b class="num ${tcls(f.v)}">${fmtP(f.v)}</b></div>`).join("")}</div></div>
+      <div class="card" id="rcChart">${raceChart(R,L)}<div class="rcleg">${RC_L.filter(([k])=>L[k]).map(([k,n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join("")}</div><p class="hint" id="rcRead" style="margin:4px 0 0;min-height:18px;font-size:12px">Point at the chart to see any day.</p></div>
+      ${D.M.length>=3?`<div class="section-h"><h2>Month by month</h2><small>you beat the S&amp;P in ${beat} of ${D.M.length}</small></div>
+      <div class="card rcmonths">${D.M.map(m=>{ const dlt=m.me-m.spy; return `<div title="${esc(m.m)}: you ${fmtP(m.me)}, S&P 500 ${fmtP(m.spy)}"><small>${new Date(m.m+"-15T12:00:00").toLocaleDateString([], {month:"short"})}</small><b class="${dlt>=0?"rcw":"rcl"}">${dlt>=0?"✓":"✕"}</b><small class="num ${tcls(dlt)}">${dlt>=0?"+":"−"}${Math.abs(dlt).toFixed(1)}</small></div>`; }).join("")}</div>
+      <p class="hint" style="font-size:11.5px">Each box: your month minus the S&amp;P 500's, in percentage points.</p>`:""}
+      ${D.P.miss.length&&S.plotBusy?`<p class="hint">⏳ Still loading price history for ${D.P.miss.length} holding${D.P.miss.length>1?"s":""}. Your line updates as they come in.</p>`:""}
+      <p class="hint" style="font-size:11.5px">Your line uses the shares you held each day (from your recorded buys and sells, or today's shares if there are none) and ignores money added or taken out, so it compares like for like with the index funds.${D.P.miss.length?` Not included yet (no price history): ${esc(D.P.miss.slice(0,8).join(", "))}${D.P.miss.length>8?"…":""}.`:""}</p>`;
+    S.race.R=R; S.race.Lv=L;
+  }
+  const ask=R?`My stock portfolio over ${rp[1]}: ${fmtP(L.me[L.me.length-1])}; S&P 500 ${L.SPY?fmtP(L.SPY[L.SPY.length-1]):"n/a"}; Nasdaq 100 ${L.QQQ?fmtP(L.QQQ[L.QQQ.length-1]):"n/a"}.${D.M.length?` I beat the S&P 500 in ${D.M.filter(m=>m.me>m.spy).length} of the last ${D.M.length} months.`:""} My biggest holdings by weight: ${ckRows().rows.slice(0,10).map(o=>`${o.x} ${(o.w*100).toFixed(1)}%`).join(", ")}.\nIn plain English: why am I ahead or behind the index, is that from a few stocks or sectors, and is beating the index worth the extra risk I'm taking? Percentages only, I won't share dollar amounts.`:"";
+  $("sheetIn").innerHTML=`<div class="grab"></div><div class="d-head"><div><h3>🏁 Benchmark race</h3><p>Your portfolio against the S&amp;P 500 and Nasdaq 100</p></div><button class="iconbtn close" data-close aria-label="Close">✕</button></div>
+    <div class="chipbar coil-chips">${RC_P.map(([k,l])=>`<button data-rcp="${k}" aria-pressed="${S.race.p===k}">${l}</button>`).join("")}</div>
+    ${body}
+    ${ask?`<a class="claude" href="${esc(claudeURL(ask))}" target="_blank" rel="noopener">✨ Ask Claude why I'm ahead or behind</a><p class="hint" style="font-size:11px">Claude gets percentages and weights only, never dollar amounts or share counts.</p>`:""}
+    <p class="hint">Past returns don't predict future ones. Not investment advice.</p>`;
+}
+// mouse or finger over the chart: show that day's three returns
+function raceHover(e){
+  const svg=e.target.closest&&e.target.closest(".rcsvg"); if(!svg||!S.race.R) return; const R=S.race.R, L=S.race.Lv, b=svg.getBoundingClientRect(), W=340, l=8, rp=58;
+  const x=(e.clientX-b.left)/b.width*W, i=Math.max(0,Math.min(R.length-1,Math.round((x-l)/(W-l-rp)*(R.length-1)))), h=$("rcHair"), rd=$("rcRead"); if(!h||!rd) return;
+  const hx=(l+i/(R.length-1)*(W-l-rp)).toFixed(1); h.setAttribute("x1",hx); h.setAttribute("x2",hx); h.setAttribute("opacity",".6");
+  rd.innerHTML=`<b>${R[i].live?"Now":new Date(R[i].t).toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}</b> · `+RC_L.filter(([k])=>L[k]&&L[k][i]!=null).map(([k,n])=>`${esc(n)} <span class="num ${tcls(L[k][i])}">${fmtP(L[k][i])}</span>`).join(" · ");
+}
+function openRace(){ S.open="__race"; renderRace(); showSheet();
+  (async()=>{ await loadSavedDaily(); renderRace(); if(!plotSyms().length||!S.tdKey) return; const t=setInterval(()=>{ if(S.open!=="__race") return clearInterval(t); renderRace(); },4000);
+    S.gen=(S.gen||0)+1; try{ await loadPlot(S.gen); } finally{ clearInterval(t); } renderRace(); })(); }
+
+/* ---------- ⚡ Risk meter (a Portfolio checkup tab): one 0-100 number plus "what if this stock drops 20%" ---------- */
+function ckRiskScore({rows}){
+  // index funds and stocks without a known industry are already spread out, so they don't count as a sector bet
+  const cl=v=>Math.max(0,Math.min(1,v)), grp={}; rows.forEach(o=>{ if(o.g!=="Other / funds") grp[o.g]=(grp[o.g]||0)+o.w; }); const G=Object.entries(grp).sort((a,b)=>b[1]-a[1]); if(!G.length) G.push(["No sector",0]);
+  const top=rows[0], eff=1/rows.reduce((s,o)=>s+o.w*o.w,0), wb=rows.reduce((s,o)=>s+o.w*o.beta,0), pc=w=>(w*100).toFixed(0)+"%";
+  // biggest stock 5% → 40% fills 40 points, biggest sector 20% → 70% fills 30, fewer than 20 real bets fills 15, beta 0.8 → 1.6 fills 15
+  const parts=[["Biggest stock",40,40*cl((top.w-.05)/.35),`${top.x} is ${pc(top.w)} of you`],
+    ["Biggest sector",30,30*cl((G[0][1]-.2)/.5),`${G[0][0]} is ${pc(G[0][1])}`],
+    ["How spread out",15,15*cl((20-eff)/17),`acts like ${eff.toFixed(1)} equal-sized stocks`],
+    ["Swinginess",15,15*cl((wb-.8)/.8),`beta ${wb.toFixed(2)} vs the market's 1.00`]];
+  const score=Math.round(parts.reduce((s,p)=>s+p[2],0));
+  return {score,parts,G,eff,wb,lvl:score<25?["Low","tup","Calm and well spread."]:score<50?["Moderate","warn","Some concentration, nothing extreme."]:score<75?["High","warn","A few bets drive most of your result."]:["Very high","tdown","One or two stocks or one sector can swing you hard."]};
+}
+function ckGauge(sc){
+  const cx=110,cy=104,r=86, pt=(v,rr=r)=>{ const a=Math.PI*(1-v/100); return [cx+rr*Math.cos(a),cy-rr*Math.sin(a)]; };
+  const arc=(a,b,c)=>{ const [x0,y0]=pt(a), [x1,y1]=pt(b); return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${c}" stroke-width="16" fill="none"/>`; };
+  const [nx,ny]=pt(sc,r-22);
+  return `<svg class="ckgauge" viewBox="0 0 220 122" role="img" aria-label="Risk ${sc} out of 100">${arc(0,24.5,"#2BD99A")}${arc(25.5,49.5,"#F5C46B")}${arc(50.5,74.5,"#F0904F")}${arc(75.5,100,"#FF5C72")}
+    <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="var(--text)"/></svg>`;
+}
+function ckRisk(D){
+  const {rows,tot}=D, K=ckRiskScore(D), wi=S.ck.wi&&rows.some(o=>o.x===S.ck.wi)?S.ck.wi:rows[0].x, dr=S.ck.wd||20, sec=!!S.ck.wsec;
+  const t=rows.find(o=>o.x===wi), peers=sec?rows.filter(o=>o!==t&&o.g===t.g):[], hit=t.v*dr/100, knock=peers.reduce((s,o)=>s+o.v*dr/200,0), loss=hit+knock;
+  const top=rows.slice(0,8), mx=top[0].w;
+  return `<div class="card"><div class="ckrisk">${ckGauge(K.score)}<div><span class="ckscore num">${K.score}<small>/100</small></span><b class="${K.lvl[1]}">${K.lvl[0]} risk</b><small>${K.lvl[2]}</small></div></div>
+      ${K.parts.map(([n,max,v,why])=>`<div class="ckrow"><span><b>${n}</b> <small class="ckwhy">${esc(why)}</small></span>${ckBar(v/max,v/max>.66?"var(--loss)":v/max>.33?"var(--accent)":"var(--gain)")}<b class="num">${Math.round(v)}<small>/${max}</small></b></div>`).join("")}
+      <p class="hint" style="font-size:11.5px">0 is a calm, spread-out mix; 100 is everything in one swingy stock. Points come from your biggest stock, biggest sector, how many real bets you have and how much your stocks swing with the market.</p></div>
+    <div class="section-h"><h2>What if…</h2><small>one stock drops</small></div>
+    <div class="card"><div class="lngrid"><label class="lnf"><span>Stock</span><select class="field" id="ckWi">${rows.map(o=>`<option value="${esc(o.x)}" ${o.x===wi?"selected":""}>${esc(o.x)} · ${(o.w*100).toFixed(1)}%</option>`).join("")}</select></label></div>
+      <div class="chipbar coil-chips" style="margin-top:8px">${[10,20,30,50].map(v=>`<button data-ckwd="${v}" aria-pressed="${dr===v}">−${v}%</button>`).join("")}<button data-ckwsec aria-pressed="${sec}">${sec?"✓ ":""}Its sector falls half as much</button></div>
+      <div class="stats" style="margin-top:10px">${[["You'd lose",money(fmt$(loss,0))],["Of your money",(-loss/tot*100).toFixed(1)+"%"],["You'd have",money(fmt$(tot-loss,0))]].map(([l,v])=>`<div class="stat"><small>${l}</small><b class="num">${v}</b></div>`).join("")}</div>
+      <p class="hint">${esc(wi)} ${dr}% lower costs you ${money(fmt$(hit,0))}${sec?(peers.length?`, and ${peers.length} other ${esc(t.g)} stock${peers.length>1?"s":""} slipping ${dr/2}% add ${money(fmt$(knock,0))}`:`; you own no other ${esc(t.g)} stocks`):""}. ${loss/tot>.1?"That's a big bite from one stock.":loss/tot>.04?"Noticeable, but you'd get through it.":"A small dent."}</p></div>
+    <div class="section-h"><h2>Biggest single-stock risks</h2><small>a ${dr}% drop in each</small></div>
+    <div class="card">${top.map(o=>`<div class="ckrow" data-ckpick="${esc(o.x)}" role="button" tabindex="0" style="cursor:pointer"><span><b>${esc(o.x)}</b> <small>${(o.w*100).toFixed(1)}% of you</small></span>${ckBar(o.w/mx,o.w>.15?"var(--loss)":"var(--blue)")}<b class="num tdown">−${(o.w*dr).toFixed(1)}%<small> ${money(fmt$(o.v*dr/100,0))}</small></b></div>`).join("")}
+      <p class="hint" style="font-size:11.5px">Rule of thumb: keep each stock under about 10% and a 20% drop in any one of them costs you at most 2%. <button class="linkbtn" data-cktab="mix">Rebalance helper →</button></p></div>`;
+}
+
+/* ---------- 📰 Daily recap: after the close, one summary of the day, as a pop-up, copy or email ---------- */
+S.rc={auto:LS.get("rcAuto",false),pct:LS.get("rcPct",false),mail:LS.get("rcMail","")};
+function recapData(){
+  const rows=todayRows().filter(o=>!o.miss); if(!rows.length) return null;
+  const V=rows.reduce((s,o)=>s+o.v,0), D=rows.reduce((s,o)=>s+o.d,0), R=V-D?D/(V-D)*100:0, byD=rows.slice().sort((a,b)=>b.d-a.d), byR=rows.slice().sort((a,b)=>Math.abs(b.r)-Math.abs(a.r));
+  const up=rows.filter(o=>o.r>.005).length, dn=rows.filter(o=>o.r<-.005).length, t=today(), tm=etISO(new Date(Date.now()+864e5)), map=S.earnings.map||{};
+  const er=owned().map(x=>({x,e:map[x]})).filter(o=>o.e&&(o.e.date===tm||(o.e.date===t&&o.e.hour==="amc"))).map(o=>`${o.x} reports ${o.e.date===t?"tonight":"tomorrow"}${o.e.date===tm&&o.e.hour==="bmo"?" before the open":o.e.hour==="amc"&&o.e.date===tm?" after the close":""}`);
+  const al=(S.alLog||[]).filter(l=>etISO(new Date(l.t))===t&&!/daily recap/i.test(l.m)).map(l=>l.m).slice(0,6);
+  const news=byR.slice(0,4).map(o=>{ const a=((S.tnews[o.x]||{}).items||[]).find(a=>a.datetime*1000>Date.now()-36*3600e3); return a?{x:o.x,h:a.headline,u:a.url}:null; }).filter(Boolean).slice(0,3);
+  const wl=wlSyms().map(x=>({x,w:S.wl[x],p:pxNow(x)})).filter(o=>o.w.t&&o.p&&Math.abs(o.w.t/o.p-1)<=.03).map(o=>`${o.x} is ${Math.abs((o.w.t/o.p-1)*100).toFixed(1)}% from your ${fmt$(o.w.t)} target`);
+  return {rows,V,D,R,up,dn,win:byD.filter(o=>o.d>0).slice(0,3),lose:byD.filter(o=>o.d<0).reverse().slice(0,3),wild:byR.slice(0,3),spy:idxDay("SPY"),qqq:idxDay("QQQ"),er,al,news,wl,W:todayWhen(),miss:todayRows().length-rows.length};
+}
+function recapText(X,pct){
+  const mv=o=>pct?`${o.x} ${fmtP(o.r)}`:`${o.x} ${(o.d>=0?"+":"−")+fmt$(Math.abs(o.d),0)} (${fmtP(o.r)})`, vs=X.spy==null?"":X.R-X.spy;
+  const L=[`🐰 GoldRabbit daily recap · ${new Date().toLocaleDateString([], {weekday:"short",month:"short",day:"numeric",year:"numeric"})}`,"",
+    `Portfolio: ${pct?fmtP(X.R):`${(X.D>=0?"+":"−")+fmt$(Math.abs(X.D),0)} (${fmtP(X.R)}) · worth ${fmt$(X.V,0)}`}`,
+    `S&P 500 ${fmtP(X.spy)} · Nasdaq 100 ${fmtP(X.qqq)}${vs===""?"":vs>=0?` · you beat the S&P by ${vs.toFixed(2)} pts`:` · the S&P beat you by ${Math.abs(vs).toFixed(2)} pts`}`,
+    `Breadth: ${X.up} up, ${X.dn} down of ${X.rows.length}`];
+  if(X.win.length) L.push(`Top gainers: ${X.win.map(mv).join(", ")}`);
+  if(X.lose.length) L.push(`Top losers: ${X.lose.map(mv).join(", ")}`);
+  L.push(`Biggest % moves: ${X.wild.map(o=>`${o.x} ${fmtP(o.r)}`).join(", ")}`);
+  if(X.er.length) L.push("",`Coming up: ${X.er.join("; ")}`);
+  if(X.wl.length) L.push(`Watchlist: ${X.wl.join("; ")}`);
+  if(X.al.length) L.push(`Alerts today: ${X.al.join("; ")}`);
+  if(X.news.length) L.push("","Headlines:",...X.news.map(n=>`• ${n.x}: ${n.h}${n.u?" "+n.u:""}`));
+  L.push("","Made on your device by GoldRabbit. Not investment advice.");
+  return L.join("\n");
+}
+function renderRecap(){ keepInputs(["rcMail"],renderRecap0); }
+function renderRecap0(){
+  if(S.open!=="__recap") return;
+  const X=plotSyms().length?recapData():null, perm="Notification" in window?Notification.permission:"none", last=LS.get("rcLast","");
+  const li=o=>`<div class="kv" data-sym="${esc(o.x)}" role="button" tabindex="0" style="cursor:pointer"><span><b>${esc(o.x)}</b></span><b class="num"><span class="${tcls(o.d)}">${sgn$(o.d)}</span> <span class="pill ${cls(o.r)}">${fmtP(o.r)}</span></b></div>`;
+  const mail=`mailto:${encodeURIComponent(S.rc.mail||"")}?subject=${encodeURIComponent("GoldRabbit recap "+new Date().toLocaleDateString())}&body=${encodeURIComponent(X?recapText(X,S.rc.pct):"")}`;
+  $("sheetIn").innerHTML=`<div class="grab"></div><div class="d-head"><div><h3>📰 Daily recap</h3><p>${X?esc(X.W.title):"Your day in one summary"}</p></div><button class="iconbtn close" data-close aria-label="Close">✕</button></div>
+    ${!X?`<div class="card"><p class="hint">${plotSyms().length?"⏳ Rounding up today's prices…":"Add your holdings on the StockPlotter tab first. They stay on this device."}</p></div>`:`
+    <div class="card"><div class="tdbig"><span class="big num ${tcls(X.D)}">${sgn$(X.D)}</span><span class="pill ${cls(X.R)}">${fmtP(X.R)}</span></div>
+      <p class="hint" style="color:var(--text)">S&amp;P 500 <b class="${tcls(X.spy)}">${fmtP(X.spy)}</b> · Nasdaq 100 <b class="${tcls(X.qqq)}">${fmtP(X.qqq)}</b> · ${X.up} up, ${X.dn} down${X.miss?` · ⏳ ${X.miss} still loading`:""}</p></div>
+    ${X.win.length?`<div class="card"><h4>🤠 Top gainers</h4>${X.win.map(li).join("")}</div>`:""}
+    ${X.lose.length?`<div class="card"><h4>🦹 Top losers</h4>${X.lose.map(li).join("")}</div>`:""}
+    ${X.er.length||X.wl.length||X.al.length?`<div class="card"><h4>Heads-up</h4>${X.er.map(s=>`<p class="hint" style="color:var(--text);margin:2px 0">📣 ${esc(s)}</p>`).join("")}${X.wl.map(s=>`<p class="hint" style="color:var(--text);margin:2px 0">👀 ${esc(s)}</p>`).join("")}${X.al.map(s=>`<p class="hint" style="color:var(--text);margin:2px 0">${esc(s)}</p>`).join("")}</div>`:""}
+    ${X.news.length?`<div class="card"><h4>📰 Headlines</h4>${X.news.map(n=>`<p class="hint" style="margin:3px 0"><b>${esc(n.x)}</b> ${n.u?`<a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.h)}</a>`:esc(n.h)}</p>`).join("")}</div>`:""}
+    <div class="card"><h4>Send it to yourself</h4>
+      <pre class="rctext" id="rcText">${esc(recapText(X,S.rc.pct))}</pre>
+      <div class="chipbar coil-chips"><button data-rctog="pct" aria-pressed="${S.rc.pct}">${S.rc.pct?"✓ ":""}Percent only (no dollars)</button></div>
+      <label class="lnf" style="margin-top:8px"><span>Your email (saved on this device only)</span><input class="field" id="rcMail" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.rc.mail)}"></label>
+      <div class="calc" style="margin-top:8px"><button class="primary" id="rcCopy">📋 Copy</button><a class="ghost btnlink" id="rcEmail" href="${esc(mail)}">✉️ Email it</a></div>
+      <p class="hint" style="font-size:11.5px">Email opens your mail app with the recap filled in, ready to send. GoldRabbit has no server, so it can't send email on its own.</p></div>`}
+    <div class="card"><h4>Every day after the close</h4>
+      <div class="chipbar coil-chips"><button data-rctog="auto" aria-pressed="${S.rc.auto&&perm==="granted"}">${S.rc.auto&&perm==="granted"?"✓ ":""}Pop up my recap at 4:05 PM ET</button></div>
+      <p class="hint" style="font-size:11.5px">${perm==="denied"?"Notifications are blocked for this site. Allow them in your browser's site settings first.":perm==="none"?"This browser can't show notifications.":"Works while GoldRabbit is open somewhere, even in a background tab (keep one pinned on your PC). If it was closed at the bell, the recap pops up the next time you open it that evening."}${last?` Last recap: ${dShort(last)}.`:""}</p></div>
+    <p class="hint">Moves are against the previous close. Not investment advice.</p>`;
+}
+function openRecap(){ S.open="__recap"; renderRecap(); showSheet(); const xs=plotSyms(); if(xs.length) ensureData(xs.concat(["SPY","QQQ"]),{age:()=>5*60000}).then(renderRecap); }
+// once each trading day, from 5 minutes after the close until midnight ET
+async function recapTick(){
+  if(!S.rc.auto||S.rc.busy||!plotSyms().length) return; const di=dayInfoNow(); if(!di.open) return; const ms=marketState(), d=today();
+  if(ms.m<(di.close||960)+5||LS.get("rcLast","")===d) return;
+  S.rc.busy=1; try{ await ensureData(plotSyms().concat(["SPY","QQQ"]),{age:()=>((ms.m-(di.close||960))*60000)});
+    const X=recapData(); if(!X||X.miss>X.rows.length*.2) return; LS.set("rcLast",d);
+    const best=X.win[0], worst=X.lose[0], head=`📰 Daily recap: ${X.D>=0?"up":"down"} ${fmt$(Math.abs(X.D),0)} (${fmtP(X.R)})`;
+    const body=`${X.D>=0?"Up":"Down"} ${fmt$(Math.abs(X.D),0)} (${fmtP(X.R)}) · S&P ${fmtP(X.spy)}${best?`\nBest ${best.x} ${fmtP(best.r)}`:""}${worst?` · Worst ${worst.x} ${fmtP(worst.r)}`:""}`;
+    toast(head); beep(); S.alLog=[{t:Date.now(),m:head}].concat(S.alLog||[]).slice(0,40); LS.set("alLog",S.alLog);
+    if("Notification" in window&&Notification.permission==="granted"){ const o={body,tag:"recap",icon:"icon-192.png"}, plain=()=>{ try{ new Notification("🐰 GoldRabbit daily recap",o); }catch(e){} };
+      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification?r.showNotification("🐰 GoldRabbit daily recap",o):plain()).catch(plain); else plain(); }
+    if(!S.open) openRecap(); else renderRecap();
+  } finally{ S.rc.busy=0; }
+}
+
+/* ---------- 👀 Watchlist: stocks you don't own yet, each with a target price that rings an alert ---------- */
+// {SYM:{t:target price or null, add:time added, p0:price when added, note}}. Saved on this device only.
+S.wl=LS.get("wl",{}); if(!S.wl||typeof S.wl!=="object"||Array.isArray(S.wl)) S.wl={};
+const wlSyms=()=>Object.keys(S.wl).sort();
+const wlSave=()=>LS.set("wl",S.wl);
+// the target lives in the Alerts center too: below the price it's a buy-the-dip alert, above it a breakout alert
+function wlSetTarget(x,t){
+  const w=S.wl[x]; if(!w) return; const old=w.t, a=Object.assign({above:null,below:null},S.alerts[x]||{});
+  if(old){ if(a.above===old) a.above=null; if(a.below===old) a.below=null; }
+  w.t=t||null; if(t){ const p=pxNow(x); w.dir=p!=null&&t>p?1:-1; w.ps=p; if(w.dir>0) a.above=t; else a.below=t; }
+  if(a.above||a.below) S.alerts[x]=a; else delete S.alerts[x];
+  LS.set("alerts",S.alerts); wlSave(); if(t) checkAlerts(x); renderBanners();
+}
+function wlRows(){
+  return wlSyms().map(x=>{ const w=S.wl[x], p=pxNow(x), r=r1d(x), dist=w.t&&p?(w.t/p-1)*100:null, since=w.p0&&p?(p/w.p0-1)*100:null;
+    const ps=w.ps||w.p0, hit=!!(w.t&&p&&(w.dir>0?p>=w.t:p<=w.t)), prog=w.t&&ps&&p&&w.t!==ps?Math.max(0,Math.min(1,(p-ps)/(w.t-ps))):null;
+    return {x,w,p,r,dist,since,hit,prog,own:owned().includes(x)}; })
+    .sort((a,b)=>(a.dist==null?1e9:Math.abs(a.dist))-(b.dist==null?1e9:Math.abs(b.dist))||a.x.localeCompare(b.x));
+}
+// prices and names fill in while the sheet is open: keep whatever is being typed, and the cursor, across redraws
+function keepInputs(ids,draw){ const v={}, a=document.activeElement, f=a&&ids.includes(a.id)?[a.id,a.selectionStart,a.selectionEnd]:null; ids.forEach(id=>{ const e=$(id); if(e) v[id]=e.value; });
+  draw(); ids.forEach(id=>{ const e=$(id); if(e&&v[id]!=null) e.value=v[id]; }); if(f){ const e=$(f[0]); if(e){ e.focus(); try{ e.setSelectionRange(f[1],f[2]); }catch(_){} } } }
+function renderWatch(){ keepInputs(["wlSym","wlTgt","wlT","wlN"],renderWatch0); }
+function renderWatch0(){
+  if(S.open!=="__watch") return;
+  const rows=wlRows(), ed=S.wlEdit&&S.wl[S.wlEdit]?S.wlEdit:null;
+  const row=o=>`<div class="wlrow${o.hit?" hit":""}" data-wlsym="${esc(o.x)}" role="button" tabindex="0">
+      <div><b>${esc(o.x)}${o.own?` <small class="wlown">owned</small>`:""}</b><small>${o.w.bad?"⚠️ no price found":esc([(S.profile[o.x]&&S.profile[o.x].name)||"",o.w.note||""].filter(Boolean).join(" · "))}</small></div>
+      <div class="num"><b>${o.p!=null?fmt$(o.p):"—"}</b><small class="${tcls(o.r)}">${o.r!=null?fmtP(o.r)+" today":""}</small></div>
+      <div class="num">${o.w.t?`<b>🎯 ${fmt$(o.w.t)}</b><small>${o.hit?"🔔 at target":o.dist!=null?`${o.dist>0?"needs +":"needs −"}${Math.abs(o.dist).toFixed(1)}%`:""}</small>`:`<small class="faint">no target</small>`}
+        ${o.prog!=null?`<span class="ckbar" style="margin-top:4px"><i style="width:${Math.max(2,o.prog*100).toFixed(0)}%;background:${o.hit?"var(--gain)":"var(--accent)"}"></i></span>`:""}</div>
+      <div class="wlact"><button class="iconbtn" data-wledit="${esc(o.x)}" aria-label="Set ${esc(o.x)} target">🎯</button><button class="iconbtn" data-wldel="${esc(o.x)}" aria-label="Remove ${esc(o.x)}">✕</button></div>
+    </div>${ed===o.x?`<div class="wled"><div class="lngrid"><label class="lnf"><span>Target price${o.p?` · now ${fmt$(o.p)}`:""}</span><input class="field" id="wlT" inputmode="decimal" autocomplete="off" value="${o.w.t||""}" placeholder="${o.p?(o.p*.9).toFixed(2):""}"></label><label class="lnf"><span>Note (optional)</span><input class="field" id="wlN" autocomplete="off" maxlength="60" value="${esc(o.w.note||"")}" placeholder="why I like it"></label></div>
+      ${o.p?`<div class="chipbar coil-chips" style="margin-top:8px">${[-20,-15,-10,-5,5,10].map(v=>`<button data-wlq="${v}">${v>0?"+":"−"}${Math.abs(v)}%</button>`).join("")}</div>`:""}
+      <div class="calc" style="margin-top:8px"><button class="primary" id="wlTSave">Save target</button>${o.w.t?`<button class="ghost" id="wlTClr">Remove target</button>`:""}<button class="ghost" id="wlTX">Cancel</button></div>
+      ${o.since!=null?`<p class="hint" style="font-size:11.5px">Added ${dShort(etISO(new Date(o.w.add)))} at ${fmt$(o.w.p0)}: <span class="${tcls(o.since)}">${fmtP(o.since)}</span> since.</p>`:""}</div>`:""}`;
+  const ask=rows.length?`Here's my watchlist of stocks I don't own yet, with how far each is from the price I'd buy at:\n${rows.slice(0,20).map(o=>`${o.x}${o.dist!=null?`: target ${Math.abs(o.dist).toFixed(1)}% ${o.dist<0?"below":"above"} today's price`:": no target yet"}${o.since!=null?`, ${fmtP(o.since)} since I added it`:""}`).join("\n")}\n\nSearch the web for recent news on each. In plain English: which look most interesting right now, are my targets realistic, and what would make me wrong? Not investment advice.`:"";
+  $("sheetIn").innerHTML=`<div class="grab"></div><div class="d-head"><div><h3>👀 Watchlist</h3><p>Stocks you don't own yet, each with a target price alert</p></div><button class="iconbtn close" data-close aria-label="Close">✕</button></div>
+    <div class="card"><form class="wladd" id="wlAdd"><input class="field" id="wlSym" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="Ticker (NKE)" aria-label="Ticker"><input class="field" id="wlTgt" inputmode="decimal" autocomplete="off" placeholder="Target $" aria-label="Target price (optional)"><button class="primary" type="submit">＋ Add</button></form>
+      <p class="hint" style="font-size:11.5px">A target below today's price rings when it dips there (a buy-the-dip alert); above, when it breaks out. Targets also show in 🔔 Alerts.</p></div>
+    ${rows.length?`<div class="section-h"><h2>Watching ${rows.length}</h2><small>closest to target first</small></div><div class="card">${rows.map(row).join("")}</div>`:`<div class="card"><p class="hint">Nothing here yet. Add a stock you'd like to buy at a better price, like NKE at a target 10% under today's price.</p></div>`}
+    ${ask?`<a class="claude" href="${esc(claudeURL(ask))}" target="_blank" rel="noopener">✨ Ask Claude about my watchlist</a>`:""}
+    <p class="hint">Alerts run while GoldRabbit is open somewhere (stocks off your Home list get a fresh price every 2 minutes during market hours). Saved on this device only.</p>`;
+}
+function openWatch(){ S.open="__watch"; renderWatch(); showSheet(); (async()=>{ for(const x of wlSyms()){ if(S.open!=="__watch") return; const q=S.quotes[x]; if(!q||!q.at||Date.now()-q.at>120000){ await loadQuote(x); if(S.quotes[x]) S.quotes[x].at=Date.now(); checkAlerts(x); renderWatch(); } if(!S.profile[x]){ await loadStatic(x,{metric:false}); renderWatch(); } } })(); }
+function wlAdd(raw,tgt){
+  const x=String(raw||"").trim().toUpperCase().replace(/^\$/,""); if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(x)) return toast("Type a ticker like NKE");
+  if(S.wl[x]) return toast(x+" is already on your watchlist");
+  const t=parseFloat(tgt); S.wl[x]={t:t>0?t:null,add:Date.now(),p0:pxNow(x),note:""}; wlSave(); S.wlEdit=t>0?null:x;
+  toast(owned().includes(x)?`Added ${x} (you already own some)`:`Watching ${x}`); ["wlSym","wlTgt","wlT","wlN"].forEach(id=>{ const f=$(id); if(f) f.value=""; }); renderWatch(); const f=$("wlSym"); if(f) f.focus();
+  // the price can wait behind other lookups (60 a minute on the free plan), so the row shows right away and fills in
+  (async()=>{ if(pxNow(x)==null){ await loadQuote(x); if(S.quotes[x]) S.quotes[x].at=Date.now(); } const w=S.wl[x]; if(!w) return;
+    if(pxNow(x)==null){ w.bad=1; wlSave(); renderWatch(); return toast(`Couldn't find a price for ${x}`); }
+    delete w.bad; if(w.p0==null) w.p0=pxNow(x); if(w.t&&!w.dir) wlSetTarget(x,w.t); else wlSave(); renderWatch(); await loadStatic(x,{metric:false}); renderWatch(); })();
+}
 /* ---------- Spring Coil: price below both the 50-day and 200-day averages ---------- */
 // popular large caps scanned on top of the watchlist and every theme
 const COIL_EXTRA=["AAPL","MSFT","NVDA","AMZN","GOOGL","META","TSLA","AVGO","BRK.B","JPM","V","MA","UNH","LLY","JNJ","PG","KO","PEP","WMT","COST","HD","MCD","NKE","SBUX","DIS","NFLX","ADBE","CRM","ORCL","INTC","AMD","QCOM","TXN","CSCO","IBM","PYPL","BA","CAT","DE","GE","MMM","UPS","FDX","PFE","MRK","ABBV","BMY","CVS","T","VZ","TGT","LOW","GS","MS","BAC","WFC","C","XOM","CVX","F","GM","UBER","ABNB","SHOP","PLTR"];
