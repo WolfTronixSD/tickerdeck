@@ -1392,7 +1392,7 @@ function checkAlerts(s){
 function alertHits(){ const out=[]; alertSyms().forEach(s=>{ const a=S.alerts[s], p=price(s); if(!a||p==null) return; if(a.above&&p>=a.above) out.push({s,dir:"above",v:a.above,p}); if(a.below&&p<=a.below) out.push({s,dir:"below",v:a.below,p}); }); return out; }
 // one-time heads-up when a watchlist stock moves past each multiple of the threshold today (3%, 6%, ...)
 function checkMove(s){
-  const th=S.moveAlert; if(!th||!alertSyms().includes(s)) return; const r=r1d(s); if(r==null) return;
+  const th=S.moveAlert; if(!th||!isAlertSym(s)) return; const r=r1d(s); if(r==null) return;
   const lvl=Math.floor(Math.abs(r)/th); if(lvl<1) return;
   const k=`mv:${today()}:${s}:${r>0?"u":"d"}${lvl}`; if(S.fired[k]) return;
   S.fired[k]=Date.now(); LS.set("fired",S.fired);
@@ -1996,10 +1996,10 @@ function wire(){
       S[k]=k==="alEarn"?S.alEarn===false:!S[k]; LS.set(k,S[k]); if(k==="alHold"&&S.alHold) pollAlerts(); renderBanners(); renderAlerts(); return; }
     const mv=e.target.closest("[data-almv]"); if(mv){ S.moveAlert=+mv.dataset.almv; LS.set("moveAlert",S.moveAlert); renderAlerts(); return; }
     const q=e.target.closest("[data-alq]"); if(q){ const v=+q.dataset.alq, p=pxNow(S.alSel||$("alSym").value); if(p) $(v>0?"alUp":"alDn").value=(p*(1+v/100)).toFixed(2); return; }
-    const d=e.target.closest("[data-aldel]"); if(d){ delete S.alerts[d.dataset.aldel]; LS.set("alerts",S.alerts); renderBanners(); renderAlerts(); toast("Alert deleted"); return; }
+    const d=e.target.closest("[data-aldel]"); if(d){ const w=S.wl&&S.wl[d.dataset.aldel]; if(w){ w.t=null; wlSave(); } delete S.alerts[d.dataset.aldel]; LS.set("alerts",S.alerts); renderBanners(); renderAlerts(); toast("Alert deleted"); return; }
     if(e.target.closest("#alSave")){ const x=$("alSym").value, a=parseFloat($("alUp").value)||null, b=parseFloat($("alDn").value)||null; if(!a&&!b) return toast("Type a price above or below");
-      S.alerts[x]={above:a,below:b}; LS.set("alerts",S.alerts); checkAlerts(x); renderBanners(); toast(`Alert saved for ${x}`); renderAlerts(); if(!S.list.includes(x)) pollAlerts(); return; }
-    if(e.target.closest("#alClr")){ const x=$("alSym").value; delete S.alerts[x]; LS.set("alerts",S.alerts); renderBanners(); renderAlerts(); return; }
+      S.alerts[x]={above:a,below:b}; LS.set("alerts",S.alerts); const w=S.wl&&S.wl[x]; if(w){ w.t=b||a; w.dir=b?-1:1; w.ps=pxNow(x); wlSave(); } checkAlerts(x); renderBanners(); toast(`Alert saved for ${x}`); renderAlerts(); if(!S.list.includes(x)) pollAlerts(); return; }
+    if(e.target.closest("#alClr")){ const x=$("alSym").value; if(S.wl&&S.wl[x]){ S.wl[x].t=null; wlSave(); } delete S.alerts[x]; LS.set("alerts",S.alerts); renderBanners(); renderAlerts(); return; }
     if(e.target.closest("#alLogClr")){ S.alLog=[]; LS.set("alLog",[]); renderAlerts(); } });
   $("sheet").addEventListener("change",e=>{ if(S.open==="__alerts"&&e.target.id==="alSym"){ S.alSel=e.target.value; renderAlerts(); } });
   $("sheet").addEventListener("click",e=>{ if(S.open!=="__checkup") return;
@@ -2046,7 +2046,9 @@ function wire(){
   $("scrim").addEventListener("click",closeSheet);
   $("sheet").addEventListener("click",e=>{ if(e.target.closest("[data-close]")) closeSheet(); if(S.open==="__bargain"){ if(btToggle(e,"bargain",renderBargain)) return; const bi=e.target.closest("[data-bgidx]"); if(bi){ S.bg.idx=bi.dataset.bgidx; LS.set("bgIdx",S.bg.idx); renderBargain(); $("sheet").scrollTop=0; return; } if(e.target.closest(".coil-help summary")){ e.preventDefault(); S.bg.help=!S.bg.help; renderBargain(); return; } const bo=e.target.closest("[data-bgopen]"); if(bo){ openDetail(bo.dataset.bgopen); return; } const br=e.target.closest("[data-bgx]"); if(br){ const k=br.dataset.bgx; S.bg.open[k]=!S.bg.open[k]; renderBargain(); return; } }
     if(S.open==="__coil"){ if(btToggle(e,"coil",renderCoil)) return; if(e.target.closest("#coilScan")){ coilScan(); renderCoil(); return; } if(e.target.closest("#coilWake")){ toggleWake().then(renderCoil); return; } const cs=e.target.closest("[data-coilsort]"); if(cs){ S.coilSort=cs.dataset.coilsort; LS.set("coilSort2",S.coilSort); renderCoil(); return; } const cf=e.target.closest("[data-coilfilter]"); if(cf){ S.coilFilter=cf.dataset.coilfilter; LS.set("coilFilter",S.coilFilter); renderCoil(); return; } if(e.target.closest(".coil-help summary")){ e.preventDefault(); S.coilHelp=!S.coilHelp; renderCoil(); return; } const cw=e.target.closest("[data-coilwhy]"); if(cw){ const k=cw.dataset.coilwhy; S.coilWhy[k]=!S.coilWhy[k]; renderCoil(); return; } const r=e.target.closest("[data-sym]"); if(r&&price(r.dataset.sym)!=null){ openDetail(r.dataset.sym); return; } } const c=e.target.closest("[data-quick]"); if(c&&!c.disabled) addSym(c.dataset.quick); });
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.open) closeSheet(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.open) closeSheet();
+    // rows drawn as role="button" (recap, risk meter, watchlist) work from the keyboard like real buttons
+    else if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches('[role="button"][tabindex]')&&!/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){ e.preventDefault(); e.target.click(); } });
   const pick=e=>{ const del=e.target.closest("[data-del]");
     if(del){ const row=del.closest(".row"), s=del.dataset.del; if(row.querySelector(".confirm")) return; const c=document.createElement("div"); c.className="confirm";
       c.innerHTML=`<span>Remove ${esc(s)}?</span><span style="display:flex;gap:6px"><button data-cancel>Cancel</button><button data-yes>Remove</button></span>`;
@@ -2583,8 +2585,9 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden){ clearTim
 setInterval(()=>{ if(!document.hidden&&(!C.ws||C.ws.readyState!==1)) coinsRest(); },60000);
 coinsStart();
 
-const APP_VERSION="3.69";
+const APP_VERSION="3.70";
 const CHANGELOG=[
+  {v:"3.70",date:"2026-12-08",title:"Full checkup",items:["Daily recap: the copy and email text are percent-only by default (tap to add dollars), and the 4:05 PM pop-up never shows dollar amounts, since it can appear on a lock screen","Deleting or changing an alert in 🔔 Alerts now updates that stock's Watchlist target too, so the two never disagree","Long recaps no longer get cut off when emailing from Outlook or Windows Mail","Rows you can click in the recap, risk meter and watchlist also work with Enter or Space","Live prices: big-move checks do less work on every trade, which keeps the app smooth with a long watchlist"]},
   {v:"3.69",date:"2026-12-08",title:"🏁 Benchmark race, ⚡ Risk meter, 📰 Daily recap, 👀 Watchlist",items:["New Home tool, Benchmark race: your portfolio against the S&P 500 and Nasdaq 100 over 1M, 3M, YTD and 1Y on one chart, who's in front, and how many months you beat the S&P","New Risk meter (also a Portfolio checkup tab): one 0 to 100 score from your biggest stock, biggest sector, how spread out you are and how swingy your stocks are, plus \"what if NVDA drops 20%\" with an option for its whole sector to slip too","New Daily recap: the day's result, top gainers and losers, heads-ups and headlines in one summary; copy it, email it from your mail app, or let it pop up on your PC at 4:05 PM ET each trading day","New Watchlist: stocks you don't own yet, each with a target price that rings an alert (also shown in Alerts), sorted by how close they are to your target","Faster start: the app no longer waits for the font server, so a slow connection can't freeze it, and fonts are kept for offline use"]},
   {v:"3.68",date:"2026-12-05",title:"🔔 Alerts and 🩺 Portfolio checkup",items:["New Home tool, Alerts: every price alert in one place, add one for any stock with quick ±5% / ±10% buttons, big-move settings, recent alert history","Alerts can now watch your holdings too (not just the watchlist), and can pop up as notifications when the app is in the background","Earnings heads-up: a banner on the day before and the day of earnings for stocks you own, plus upcoming earnings and ex-dividend dates","New Home tool, Portfolio checkup: concentration grade and sector mix, a rebalance helper, a stress test (dip, correction, bear market, tech wreck, oil shock, 2008) using each stock's beta, and your yearly dividend income","Also on StockPlotter as 🩺 Checkup. Ask Claude gets tickers, weights, sectors and beta only","Fix: Stock wisdom's \"Before you buy\" checklist could break while live prices were streaming"]},
   {v:"3.67",date:"2026-11-27",title:"🎓 Learn & protect",items:["New Home tool, Learn & protect: options in plain English, a covered call guide with pros and cons, and 14 practical ways to protect your money, free ones first","Calculator: see the payoff chart and numbers for a covered call, protective put, collar or cash-secured put on any of your stocks, with premiums estimated from the stock's own moves","My holdings: what insuring each position or earning call income would cost, plus tips. Also on StockPlotter as Protect & options","Ask Claude gets tickers, weights and volatility only, never dollars or share counts"]},
@@ -3182,6 +3185,8 @@ function openLearn(tab){ S.ln=S.ln||{c:LS.get("lnCalc",{kind:"cc"})}; if(!LN_KIN
 /* ---------- 🔔 Alerts center: one place for price alerts, big-move alerts, holdings, earnings heads-ups and notifications ---------- */
 const owned=()=>[...new Set(plotSyms().concat(Object.keys(S.holdings||{}).filter(x=>S.holdings[x]>0)))];
 const alertSyms=()=>[...new Set(S.list.concat(Object.keys(S.alerts||{}), Object.keys(S.wl||{}), S.alHold?owned():[]))];
+// checkMove runs on every live trade: reuse the set for 5 seconds instead of rebuilding it each time
+var alSet=null, alSetAt=0; function isAlertSym(s){ if(!alSet||Date.now()-alSetAt>5000){ alSet=new Set(alertSyms()); alSetAt=Date.now(); } return alSet.has(s); }
 function bell(msg,tag){
   toast(msg); beep(); S.alLog=[{t:Date.now(),m:msg}].concat(S.alLog||[]).slice(0,40); LS.set("alLog",S.alLog);
   if(S.notify&&"Notification" in window&&Notification.permission==="granted"&&document.hidden){
@@ -3404,7 +3409,7 @@ function ckRisk(D){
     <div class="section-h"><h2>What if…</h2><small>one stock drops</small></div>
     <div class="card"><div class="lngrid"><label class="lnf"><span>Stock</span><select class="field" id="ckWi">${rows.map(o=>`<option value="${esc(o.x)}" ${o.x===wi?"selected":""}>${esc(o.x)} · ${(o.w*100).toFixed(1)}%</option>`).join("")}</select></label></div>
       <div class="chipbar coil-chips" style="margin-top:8px">${[10,20,30,50].map(v=>`<button data-ckwd="${v}" aria-pressed="${dr===v}">−${v}%</button>`).join("")}<button data-ckwsec aria-pressed="${sec}">${sec?"✓ ":""}Its sector falls half as much</button></div>
-      <div class="stats" style="margin-top:10px">${[["You'd lose",money(fmt$(loss,0))],["Of your money",(-loss/tot*100).toFixed(1)+"%"],["You'd have",money(fmt$(tot-loss,0))]].map(([l,v])=>`<div class="stat"><small>${l}</small><b class="num">${v}</b></div>`).join("")}</div>
+      <div class="stats" style="margin-top:10px">${[["You'd lose",money(fmt$(loss,0))],["Of your money",fmtP(-loss/tot*100)],["You'd have",money(fmt$(tot-loss,0))]].map(([l,v])=>`<div class="stat"><small>${l}</small><b class="num">${v}</b></div>`).join("")}</div>
       <p class="hint">${esc(wi)} ${dr}% lower costs you ${money(fmt$(hit,0))}${sec?(peers.length?`, and ${peers.length} other ${esc(t.g)} stock${peers.length>1?"s":""} slipping ${dr/2}% add ${money(fmt$(knock,0))}`:`; you own no other ${esc(t.g)} stocks`):""}. ${loss/tot>.1?"That's a big bite from one stock.":loss/tot>.04?"Noticeable, but you'd get through it.":"A small dent."}</p></div>
     <div class="section-h"><h2>Biggest single-stock risks</h2><small>a ${dr}% drop in each</small></div>
     <div class="card">${top.map(o=>`<div class="ckrow" data-ckpick="${esc(o.x)}" role="button" tabindex="0" style="cursor:pointer"><span><b>${esc(o.x)}</b> <small>${(o.w*100).toFixed(1)}% of you</small></span>${ckBar(o.w/mx,o.w>.15?"var(--loss)":"var(--blue)")}<b class="num tdown">−${(o.w*dr).toFixed(1)}%<small> ${money(fmt$(o.v*dr/100,0))}</small></b></div>`).join("")}
@@ -3412,7 +3417,7 @@ function ckRisk(D){
 }
 
 /* ---------- 📰 Daily recap: after the close, one summary of the day, as a pop-up, copy or email ---------- */
-S.rc={auto:LS.get("rcAuto",false),pct:LS.get("rcPct",false),mail:LS.get("rcMail","")};
+S.rc={auto:LS.get("rcAuto",false),pct:LS.get("rcPct",true),mail:LS.get("rcMail","")};
 function recapData(){
   const rows=todayRows().filter(o=>!o.miss); if(!rows.length) return null;
   const V=rows.reduce((s,o)=>s+o.v,0), D=rows.reduce((s,o)=>s+o.d,0), R=V-D?D/(V-D)*100:0, byD=rows.slice().sort((a,b)=>b.d-a.d), byR=rows.slice().sort((a,b)=>Math.abs(b.r)-Math.abs(a.r));
@@ -3439,12 +3444,14 @@ function recapText(X,pct){
   L.push("","Made on your device by GoldRabbit. Not investment advice.");
   return L.join("\n");
 }
+// Outlook and Windows cut mail links past about 2,000 characters: drop the headline links first, then trim
+const mailBody=t=>{ if(encodeURIComponent(t).length<1800) return t; t=t.replace(/ https?:\/\/\S+/g,""); while(encodeURIComponent(t).length>1800) t=t.slice(0,t.lastIndexOf("\n")); return t+"\n…"; };
 function renderRecap(){ keepInputs(["rcMail"],renderRecap0); }
 function renderRecap0(){
   if(S.open!=="__recap") return;
   const X=plotSyms().length?recapData():null, perm="Notification" in window?Notification.permission:"none", last=LS.get("rcLast","");
   const li=o=>`<div class="kv" data-sym="${esc(o.x)}" role="button" tabindex="0" style="cursor:pointer"><span><b>${esc(o.x)}</b></span><b class="num"><span class="${tcls(o.d)}">${sgn$(o.d)}</span> <span class="pill ${cls(o.r)}">${fmtP(o.r)}</span></b></div>`;
-  const mail=`mailto:${encodeURIComponent(S.rc.mail||"")}?subject=${encodeURIComponent("GoldRabbit recap "+new Date().toLocaleDateString())}&body=${encodeURIComponent(X?recapText(X,S.rc.pct):"")}`;
+  const mail=`mailto:${encodeURIComponent(S.rc.mail||"")}?subject=${encodeURIComponent("GoldRabbit recap "+new Date().toLocaleDateString())}&body=${encodeURIComponent(X?mailBody(recapText(X,S.rc.pct)):"")}`;
   $("sheetIn").innerHTML=`<div class="grab"></div><div class="d-head"><div><h3>📰 Daily recap</h3><p>${X?esc(X.W.title):"Your day in one summary"}</p></div><button class="iconbtn close" data-close aria-label="Close">✕</button></div>
     ${!X?`<div class="card"><p class="hint">${plotSyms().length?"⏳ Rounding up today's prices…":"Add your holdings on the StockPlotter tab first. They stay on this device."}</p></div>`:`
     <div class="card"><div class="tdbig"><span class="big num ${tcls(X.D)}">${sgn$(X.D)}</span><span class="pill ${cls(X.R)}">${fmtP(X.R)}</span></div>
@@ -3471,8 +3478,8 @@ async function recapTick(){
   if(ms.m<(di.close||960)+5||LS.get("rcLast","")===d) return;
   S.rc.busy=1; try{ await ensureData(plotSyms().concat(["SPY","QQQ"]),{age:()=>((ms.m-(di.close||960))*60000)});
     const X=recapData(); if(!X||X.miss>X.rows.length*.2) return; LS.set("rcLast",d);
-    const best=X.win[0], worst=X.lose[0], head=`📰 Daily recap: ${X.D>=0?"up":"down"} ${fmt$(Math.abs(X.D),0)} (${fmtP(X.R)})`;
-    const body=`${X.D>=0?"Up":"Down"} ${fmt$(Math.abs(X.D),0)} (${fmtP(X.R)}) · S&P ${fmtP(X.spy)}${best?`\nBest ${best.x} ${fmtP(best.r)}`:""}${worst?` · Worst ${worst.x} ${fmtP(worst.r)}`:""}`;
+    const best=X.win[0], worst=X.lose[0], head=`📰 Daily recap: ${X.D>=0?"up":"down"} ${fmtP(X.R)} today`;
+    const body=`${X.D>=0?"Up":"Down"} ${fmtP(X.R)} · S&P ${fmtP(X.spy)}${best?`\nBest ${best.x} ${fmtP(best.r)}`:""}${worst?` · Worst ${worst.x} ${fmtP(worst.r)}`:""}`;
     toast(head); beep(); S.alLog=[{t:Date.now(),m:head}].concat(S.alLog||[]).slice(0,40); LS.set("alLog",S.alLog);
     if("Notification" in window&&Notification.permission==="granted"){ const o={body,tag:"recap",icon:"icon-192.png"}, plain=()=>{ try{ new Notification("🐰 GoldRabbit daily recap",o); }catch(e){} };
       if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification?r.showNotification("🐰 GoldRabbit daily recap",o):plain()).catch(plain); else plain(); }

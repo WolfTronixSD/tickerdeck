@@ -1,5 +1,5 @@
 // App shell cache: network first so updates show up, cache as offline fallback.
-const CACHE = "goldrabbit-v3.69";
+const CACHE = "goldrabbit-v3.70";
 const FONTS = "goldrabbit-fonts";
 const SHELL = ["./", "index.html", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
