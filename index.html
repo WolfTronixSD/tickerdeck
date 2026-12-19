@@ -2585,8 +2585,9 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden){ clearTim
 setInterval(()=>{ if(!document.hidden&&(!C.ws||C.ws.readyState!==1)) coinsRest(); },60000);
 coinsStart();
 
-const APP_VERSION="3.71";
+const APP_VERSION="3.72";
 const CHANGELOG=[
+  {v:"3.72",date:"2026-12-19",at:"2026-12-19T01:35:44Z",title:"📋 Bargain score reworked from the backtest",items:["The backtest showed the old Bargain score picked the wrong stocks: the cheapest ones kept lagging, and the top half by score beat the bottom half on only 2 of 18 dates over 3 years","New score out of 20: up to 6 points for value (the same 10 dots) and up to 14 for price trend (3-month change, full at +20%, and 6-month change, full at +30%). Cheap only counts once the price has stopped falling. Over the same 18 dates the top half won 14","Each row shows its 3- and 6-month change, and the details list them above the 10 metrics","Rating bands moved to fit: 🟢 14–20, 🟡 10–13, 🟠 6–9, 🔴 0–5"]},
   {v:"3.71",date:"2026-12-16",title:"🛡️ Cybersecurity update",items:["Cybersecurity theme (Trends): CyberArk left the Nasdaq after Palo Alto Networks bought it (Feb 2026), so SailPoint (SAIL) takes its place under Identity & data","Cathedral, a private AI and military cyber defense start-up (valued $1.4B in Dec 2026), is noted on the theme to watch for an IPO; it has no ticker yet"]},
   {v:"3.70",date:"2026-12-08",title:"Full checkup",items:["Daily recap: the copy and email text are percent-only by default (tap to add dollars), and the 4:05 PM pop-up never shows dollar amounts, since it can appear on a lock screen","Deleting or changing an alert in 🔔 Alerts now updates that stock's Watchlist target too, so the two never disagree","Long recaps no longer get cut off when emailing from Outlook or Windows Mail","Rows you can click in the recap, risk meter and watchlist also work with Enter or Space","Live prices: big-move checks do less work on every trade, which keeps the app smooth with a long watchlist"]},
   {v:"3.69",date:"2026-12-08",title:"🏁 Benchmark race, ⚡ Risk meter, 📰 Daily recap, 👀 Watchlist",items:["New Home tool, Benchmark race: your portfolio against the S&P 500 and Nasdaq 100 over 1M, 3M, YTD and 1Y on one chart, who's in front, and how many months you beat the S&P","New Risk meter (also a Portfolio checkup tab): one 0 to 100 score from your biggest stock, biggest sector, how spread out you are and how swingy your stocks are, plus \"what if NVDA drops 20%\" with an option for its whole sector to slip too","New Daily recap: the day's result, top gainers and losers, heads-ups and headlines in one summary; copy it, email it from your mail app, or let it pop up on your PC at 4:05 PM ET each trading day","New Watchlist: stocks you don't own yet, each with a target price that rings an alert (also shown in Alerts), sorted by how close they are to your target","Faster start: the app no longer waits for the font server, so a slow connection can't freeze it, and fonts are kept for offline use"]},
@@ -2867,16 +2868,25 @@ const BG_METRICS=[
   ["roic","ROIC",(v,bank)=>{ const r=bank?v.roe:v.roic; return r==null?null:bank?(r>12?2:r>=8?1:0):(r>15?2:r>=8?1:0); }],
   ["growth","Growth",v=>v.growth==null?null:v.growth>10?2:v.growth>=0?1:0],
   ["margin","Margins",v=>v.margin==null?null:v.margin>20?2:v.margin>=8?1:0]];
-const BG_RATINGS=[[16,"🟢","Strong bargain","Cheap relative to quality and growth, worth a closer look","hi"],[12,"🟡","Fair / watchlist","Reasonably priced; wait for a better entry or more info","mid"],[8,"🟠","Pricey or mixed","Some red flags or expensive for what you get","warn"],[0,"🔴","Avoid for now","Expensive, weak, or risky","lo"]];
+const BG_RATINGS=[[14,"🟢","Strong bargain","Sound value and the price is already turning up, worth a closer look","hi"],[10,"🟡","Fair / watchlist","Some value or some uptrend, not both yet","mid"],[6,"🟠","Pricey or mixed","Expensive, or the price is going sideways","warn"],[0,"🔴","Avoid for now","Price falling or flat: cheap stocks that keep falling are the classic value trap","lo"]];
+// Score out of 20, set by the rolling backtest (scripts/backtest.mjs, 18 dates over 3 years):
+//   6 points value: the 10 metrics' average (0 weak, 1 neutral, 2 strong).
+//  14 points price trend: 3-month change (full at +20%) and 6-month change (full at +30%), none at 0% or below.
+// Value alone picked the wrong stocks (cheap ones kept lagging: top half beat bottom half on 2 of 18 dates);
+// with the trend the top half won on 14 of 18. If the feed has no price change, the score is value only.
+const BG_W={value:6,trend:14};
+function bgTrend(m){ const r13=bgPick(m,["13WeekPriceReturnDaily"]), r26=bgPick(m,["26WeekPriceReturnDaily"]), cl=v=>Math.max(0,Math.min(1,v));
+  const t=[r13==null?null:cl(r13/20),r26==null?null:cl(r26/30)].filter(x=>x!=null); return t.length?{r13,r26,t:t.reduce((a,b)=>a+b,0)/t.length}:null; }
 // Analysts turning negative: buy share of ratings down 10+ points versus about 3 months earlier
 function bgRedFlag(rec){ if(!Array.isArray(rec)||rec.length<2) return null; const share=r=>{ const b=(r.strongBuy||0)+(r.buy||0), n=b+(r.hold||0)+(r.sell||0)+(r.strongSell||0); return n?b/n:null; };
   const now=share(rec[0]), then=share(rec[Math.min(3,rec.length-1)]); return now==null||then==null?null:then-now>=.10?`Analysts turning negative: ${Math.round(then*100)}% buy ratings ${Math.min(3,rec.length-1)} months ago, ${Math.round(now*100)}% now`:false; }
 function bgScore(m,price,sym,rec){
   const bank=BG_BANKS.has(sym), v=bgValues(m,price), pts=BG_METRICS.map(([k,l,f])=>({k,l,p:f(v,bank)}));
-  const known=pts.filter(x=>x.p!=null), raw=known.reduce((a,x)=>a+x.p,0), score=known.length?Math.round(raw/known.length*10):null;
+  const known=pts.filter(x=>x.p!=null), raw=known.reduce((a,x)=>a+x.p,0), trend=bgTrend(m), val=known.length?raw/known.length/2:null;
+  const score=val==null?null:trend?Math.round(BG_W.value*val+BG_W.trend*trend.t):Math.round(val*20);
   const flag=bgRedFlag(rec); let ri=score==null?null:BG_RATINGS.findIndex(r=>score>=r[0]);
   if(ri!=null&&flag&&ri<BG_RATINGS.length-1) ri++;
-  return {v,pts,bank,known:known.length,raw,score,flag,rating:ri==null?null:BG_RATINGS[ri]};
+  return {v,pts,bank,known:known.length,raw,val,trend,score,flag,rating:ri==null?null:BG_RATINGS[ri]};
 }
 // top n of a pool: by market cap, or by share price for the price-weighted Dow
 function bgTop(pool,idx,cap,px,n=25){ const key=idx==="dow"?px:cap; return pool.filter(x=>key(x)!=null).sort((a,b)=>key(b)-key(a)).slice(0,n); }
@@ -2890,6 +2900,7 @@ function bgRows(idx){
   if(idx==="all") rows.sort((a,b)=>(b.score??-1)-(a.score??-1)||b.raw-a.raw);
   return {rows,ready:pool.filter(x=>bgCap(x)!=null&&(idx!=="dow"||price(x)!=null)).length,total:pool.length};
 }
+const bgPct=v=>(v>0?"+":"")+v.toFixed(Math.abs(v)<10?1:0)+"%", bgTrendTxt=t=>[t.r13!=null?`3M ${bgPct(t.r13)}`:"",t.r26!=null?`6M ${bgPct(t.r26)}`:""].filter(Boolean).join(" ");
 const bgFmt={pe:v=>v.pe==null?"—":v.pe.toFixed(1),fpe:v=>v.fpe==null?"—":v.fpe.toFixed(1),peg:v=>v.peg==null?"—":isNaN(v.peg)?"n/a":v.peg.toFixed(2),ev:v=>v.ev==null?"—":v.ev.toFixed(1),fcfY:v=>v.fcfY==null?"—":v.fcfY.toFixed(1)+"%",pb:v=>v.pb==null?"—":v.pb.toFixed(1),de:v=>v.de==null?"—":v.de.toFixed(2),roic:(v,bank)=>{ const r=bank?v.roe:v.roic; return r==null?"—":r.toFixed(1)+"%"+(bank?" ROE":""); },growth:v=>v.growth==null?"—":fmtP(v.growth).replace(/(\.\d)\d%/,"$1%"),margin:v=>v.margin==null?"—":v.margin.toFixed(1)+"%"};
 function renderBargain(){
   if(S.open!=="__bargain") return;
@@ -2897,19 +2908,20 @@ function renderBargain(){
   // metrics the data feed returned for none of the loaded stocks (scores are then scaled from the rest)
   const loaded=rows.filter(o=>o.known), missing=loaded.length>=5?BG_METRICS.filter(([k])=>loaded.every(o=>o.pts.find(x=>x.k===k).p==null)).map(x=>x[1]):[];
   const card=(o,i)=>{ const r=o.rating, open=S.bg.open[o.x];
-    return `<div class="bg-r" data-bgx="${esc(o.x)}" role="button" tabindex="0" aria-expanded="${!!open}"><span class="bg-n">${i+1}</span>${logo(o.x)}<div style="flex:1;min-width:0"><b>${esc(o.x)}</b> <span class="num">${fmt$(price(o.x))}</span><div class="bg-dots">${o.pts.map(x=>`<i class="d${x.p==null?"n":x.p}" title="${esc(x.l)}"></i>`).join("")}</div><span class="coil-f">${r?`${r[1]} ${esc(r[2])}`:"Loading…"}${o.flag?" · ⚠️ value-trap check":""}${o.known&&o.known<10?` · ${o.known} of 10 metrics`:""}</span></div><span class="bg-sc ${r?r[4]:""}"><b>${o.score??"…"}</b><small>/20</small></span></div>
-      ${open?`<div class="bg-det">${o.pts.map(x=>`<div><span>${esc(x.l)}${x.k==="roic"&&o.bank?" (ROE)":""}</span><b class="num">${bgFmt[x.k](o.v,o.bank)}</b><i class="d${x.p==null?"n":x.p}">${x.p==null?(o.bank&&["ev","fcfY","de"].includes(x.k)?"bank":"no data"):["weak","neutral","strong"][x.p]}</i></div>`).join("")}
+    return `<div class="bg-r" data-bgx="${esc(o.x)}" role="button" tabindex="0" aria-expanded="${!!open}"><span class="bg-n">${i+1}</span>${logo(o.x)}<div style="flex:1;min-width:0"><b>${esc(o.x)}</b> <span class="num">${fmt$(price(o.x))}</span><div class="bg-dots">${o.pts.map(x=>`<i class="d${x.p==null?"n":x.p}" title="${esc(x.l)}"></i>`).join("")}</div><span class="coil-f">${r?`${r[1]} ${esc(r[2])}`:"Loading…"}${o.known?o.trend?` · ${bgTrendTxt(o.trend)}`:" · no trend data, value only":""}${o.flag?" · ⚠️ value-trap check":""}${o.known&&o.known<10?` · ${o.known} of 10 metrics`:""}</span></div><span class="bg-sc ${r?r[4]:""}"><b>${o.score??"…"}</b><small>/20</small></span></div>
+      ${open?`<div class="bg-det">${[["r13","3-month price change"],["r26","6-month price change"]].map(([k,l])=>{ const v=o.trend&&o.trend[k], p=v==null?null:v<=0?0:v>=(k==="r13"?20:30)?2:1; return `<div><span>${l}</span><b class="num">${v==null?"—":bgPct(v)}</b><i class="d${p==null?"n":p}">${p==null?"no data":["falling","rising","strong"][p]}</i></div>`; }).join("")}${o.pts.map(x=>`<div><span>${esc(x.l)}${x.k==="roic"&&o.bank?" (ROE)":""}</span><b class="num">${bgFmt[x.k](o.v,o.bank)}</b><i class="d${x.p==null?"n":x.p}">${x.p==null?(o.bank&&["ev","fcfY","de"].includes(x.k)?"bank":"no data"):["weak","neutral","strong"][x.p]}</i></div>`).join("")}
         ${o.flag?`<p class="hint">⚠️ ${esc(o.flag)}. Rating dropped one level.</p>`:o.flag===false?`<p class="hint">✓ Analyst ratings steady over the last 3 months.</p>`:""}
         <button class="ghost coil-big" data-bgopen="${esc(o.x)}">Open ${esc(o.x)} chart</button></div>`:""}`; };
-  $("sheetIn").innerHTML=`<div class="grab"></div><div class="d-head"><div><h3>📋 Bargain Scorecard</h3><p>Top 25 by index weight, scored on 10 value metrics</p></div><button class="iconbtn close" data-close aria-label="Close">✕</button></div>
+  $("sheetIn").innerHTML=`<div class="grab"></div><div class="d-head"><div><h3>📋 Bargain Scorecard</h3><p>Top 25 by index weight, scored on value plus price trend</p></div><button class="iconbtn close" data-close aria-label="Close">✕</button></div>
     <div class="chipbar coil-chips">${BG_IDX.map(([k,l])=>`<button data-bgidx="${k}" aria-pressed="${idx===k}">${l}</button>`).join("")}</div>
     <div class="card" style="gap:8px">
       ${P&&P.running?`<div class="coil-prog"><div class="coil-bar"><i style="width:${P.total?Math.round(P.done/P.total*100):0}%"></i></div><p class="hint">Loading fundamentals: ${P.done} of ${P.total} stocks, about ${Math.max(1,Math.ceil((P.total-P.done)*3/55))} min left (free data plan: 60 lookups a minute). Saved for 12 hours after.</p></div>`:""}
       <p class="hint">${idx==="all"?"Every stock from the three lists, scored once, highest first.":idx==="dow"?"The Dow is price-weighted, so its top 25 are its 25 highest-priced stocks.":"Ranked by live market cap."} ${ready<total?`${ready} of ${total} candidates loaded.`:""}</p>
       ${missing.length?`<p class="hint">⚠️ The free Finnhub data has no ${esc(missing.join(", "))} for these stocks, so scores use the other ${10-missing.length} metrics.</p>`:""}
-      <div class="bg-key">${BG_RATINGS.map(r=>`<span><b>${r[1]} ${r[0]}${r[0]===16?"–20":r[0]===12?"–15":r[0]===8?"–11":"–7"}</b> ${esc(r[2])}</span>`).join("")}</div>
+      <div class="bg-key">${BG_RATINGS.map((r,i)=>`<span><b>${r[1]} ${r[0]}–${i?BG_RATINGS[i-1][0]-1:20}</b> ${esc(r[2])}</span>`).join("")}</div>
       <details class="coil-help"${S.bg.help?" open":""}><summary>How the score works</summary>
-        <p class="hint">Each of 10 metrics scores 0 (weak), 1 (neutral) or 2 (strong), shown as the 10 dots: red, grey, green. Hollow = no data. They add up to a score out of 20. If some metrics have no data, the score is scaled from the ones that do, and the row says how many counted.</p>
+        <p class="hint">The score out of 20 has two parts. <b>Value, up to 6 points</b>: each of 10 metrics scores 0 (weak), 1 (neutral) or 2 (strong), shown as the 10 dots: red, grey, green (hollow = no data), and their average sets the value points. <b>Price trend, up to 14 points</b>: half from the 3-month price change (full at +20%), half from the 6-month change (full at +30%); a falling price earns none.</p>
+        <p class="hint">Why the trend counts most: the backtest showed that scoring on value alone picked the wrong stocks. Cheap stocks kept getting cheaper, and the top half by value score beat the bottom half on only 2 of 18 dates over 3 years. Adding the trend (cheap is only worth it once the price stops falling) turned that into 14 of 18. If the data feed has no price change for a stock, its score is value only and the row says so.</p>
         <p class="hint">Strong / weak cut-offs: P/E under 15 / over 30. Forward P/E under 15 / over 25. PEG under 1 / over 2 (losses or shrinking earnings count as weak). EV/EBITDA under 10 / over 20. Free cash flow yield over 5% / under 2%. P/B under 3 / over 8. Debt/equity under 0.5 / over 1.5. ROIC over 15% / under 8%. Growth (average of sales and earnings growth) over 10% / below 0. Net margin over 20% / under 8%.</p>
         <p class="hint">Banks (JPM, Bank of America, Wells Fargo, Goldman, AmEx, Travelers, Berkshire) skip EV/EBITDA, FCF yield and debt/equity, use ROE instead of ROIC, and are held to P/B under 1.5 / over 2.5.</p>
         <p class="hint">Value-trap check: if the share of analysts rating it a buy fell 10 points or more over the last 3 months, the rating drops one level. Guidance cuts, recalls and lawsuits are not in this data, so check the news before buying.</p>

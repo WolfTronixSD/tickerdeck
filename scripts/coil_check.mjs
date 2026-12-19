@@ -110,7 +110,15 @@ near(g.v.fcfY, 100 / 15, 1e-9, "FCF yield from price/FCF"); near(g.v.peg, .6, 1e
 const pricey = { peTTM: 60, forwardPE: 45, epsGrowthTTMYoy: -5, revenueGrowthTTMYoy: -2, evEbitdaTTM: 40, pfcfShareTTM: 80, pbQuarterly: 20, "totalDebt/totalEquityQuarterly": 3, roiTTM: 4, netProfitMarginTTM: 3 };
 g = C.bgScore(pricey, 100, "XYZ", null); ok(g.score === 0 && g.rating[2] === "Avoid for now", "all-weak stock scores 0, Avoid");
 const mid = { peTTM: 20, forwardPE: 20, epsGrowthTTMYoy: 15, revenueGrowthTTMYoy: 5, evEbitdaTTM: 15, pfcfShareTTM: 30, pbQuarterly: 5, "totalDebt/totalEquityQuarterly": 1, roiTTM: 10, netProfitMarginTTM: 10 };
-g = C.bgScore(mid, 100, "XYZ", null); ok(g.score === 10 && g.pts.every(x => x.p === 1) && g.rating[2] === "Pricey or mixed", "all-neutral scores 10 (Pricey or mixed)");
+g = C.bgScore(mid, 100, "XYZ", null); ok(g.score === 10 && g.pts.every(x => x.p === 1) && g.rating[2] === "Fair / watchlist", "all-neutral, no trend data: value only, 10 (Fair / watchlist)");
+// price trend: 6 points value + 14 points trend (3-month full at +20%, 6-month full at +30%)
+const T = (r13, r26) => ({ "13WeekPriceReturnDaily": r13, "26WeekPriceReturnDaily": r26 });
+g = C.bgScore({ ...cheap, ...T(25, 40) }, 100, "XYZ", null); ok(g.score === 20 && g.rating[2] === "Strong bargain", "all-strong and rising: 20, Strong bargain");
+g = C.bgScore({ ...cheap, ...T(-5, -12) }, 100, "XYZ", null); ok(g.score === 6 && g.rating[2] === "Pricey or mixed", "all-strong value but falling price: only the 6 value points");
+g = C.bgScore({ ...pricey, ...T(25, 40) }, 100, "XYZ", null); ok(g.score === 14 && g.rating[2] === "Strong bargain", "weak value but strong uptrend: 14");
+g = C.bgScore({ ...mid, ...T(10, 15) }, 100, "XYZ", null); ok(g.score === 10, "neutral value, half the trend: 3 + 7 = 10"); near(g.trend.t, .5, 1e-9, "trend part");
+g = C.bgScore({ ...mid, ...T(null, 30) }, 100, "XYZ", null); ok(g.score === 17 && g.trend.r13 === null, "only the 6-month change known: trend from it alone");
+g = C.bgScore({ ...pricey, ...T(0, 0) }, 100, "XYZ", null); ok(g.score === 0 && g.rating[2] === "Avoid for now", "weak value, flat price: 0");
 ok(C.bgScore({ ...mid, peTTM: 14.99 }, 100, "XYZ", null).pts[0].p === 2 && C.bgScore({ ...mid, peTTM: 30 }, 100, "XYZ", null).pts[0].p === 1 && C.bgScore({ ...mid, peTTM: 30.1 }, 100, "XYZ", null).pts[0].p === 0, "P/E cut-offs 15 and 30");
 ok(C.bgScore({ ...mid, peTTM: -8 }, 100, "XYZ", null).pts[0].p === 0, "negative P/E (losses) is weak");
 g = C.bgScore({ peTTM: 12, epsGrowthTTMYoy: 20 }, 100, "XYZ", null);
@@ -121,7 +129,7 @@ ok(C.bgScore({ ...cheap, pbQuarterly: 2 }, 100, "JPM", null).pts.find(x => x.k =
 ok(C.bgScore({}, 100, "XYZ", null).score === null, "no data, no score");
 const rec = (b0, b3) => [{ buy: b0, hold: 10 - b0 }, { buy: 5, hold: 5 }, { buy: 5, hold: 5 }, { buy: b3, hold: 10 - b3 }];
 ok(typeof C.bgRedFlag(rec(5, 7)) === "string" && C.bgRedFlag(rec(6, 7)) === false && C.bgRedFlag(null) === null, "red flag when buy share falls 10+ points in 3 months");
-ok(C.bgScore(cheap, 100, "XYZ", rec(5, 7)).rating[2] === "Fair / watchlist", "red flag drops the rating one level");
+ok(C.bgScore({ ...cheap, ...T(25, 40) }, 100, "XYZ", rec(5, 7)).rating[2] === "Fair / watchlist", "red flag drops the rating one level");
 ok(C.bgScore(pricey, 100, "XYZ", rec(5, 7)).rating[2] === "Avoid for now", "red flag can't drop below Avoid");
 const caps = { A: 3, B: 9, C: 1, D: null }, px = { A: 500, B: 50, C: 900, D: 10 };
 ok(C.bgTop(["A", "B", "C", "D"], "sp", x => caps[x], x => px[x], 2).join() === "B,A", "S&P/Nasdaq top by market cap");

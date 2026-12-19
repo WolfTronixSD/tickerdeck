@@ -58,7 +58,8 @@ let TD_ON = false; const tdCalls = [];
 // Bargain Scorecard with preloaded fundamentals: right stocks, right order, dots add up to the score
 { const { pg, errs } = await page(390);
   const pool = await pg.evaluate(() => [...new Set(Object.values(__t.BG_POOL).flat())]);
-  const F = Object.fromEntries(pool.map(x => [x, { cap: 1000 + h(x + "c") % 900000, px: 20 + h(x + "x") % 900, m: { peTTM: 5 + h(x + "1") % 50, forwardPE: 5 + h(x + "2") % 40, epsGrowthTTMYoy: (h(x + "3") % 50) - 10, revenueGrowthTTMYoy: (h(x + "4") % 40) - 5, evEbitdaTTM: 4 + h(x + "5") % 30, pfcfShareTTM: 8 + h(x + "6") % 70, pbQuarterly: 1 + h(x + "7") % 15, "totalDebt/totalEquityQuarterly": (h(x + "8") % 25) / 10, roiTTM: h(x + "9") % 30, roeTTM: h(x + "0") % 25, netProfitMarginTTM: h(x + "a") % 35 } }]));
+  const F = Object.fromEntries(pool.map(x => [x, { cap: 1000 + h(x + "c") % 900000, px: 20 + h(x + "x") % 900, m: { peTTM: 5 + h(x + "1") % 50, forwardPE: 5 + h(x + "2") % 40, epsGrowthTTMYoy: (h(x + "3") % 50) - 10, revenueGrowthTTMYoy: (h(x + "4") % 40) - 5, evEbitdaTTM: 4 + h(x + "5") % 30, pfcfShareTTM: 8 + h(x + "6") % 70, pbQuarterly: 1 + h(x + "7") % 15, "totalDebt/totalEquityQuarterly": (h(x + "8") % 25) / 10, roiTTM: h(x + "9") % 30, roeTTM: h(x + "0") % 25, netProfitMarginTTM: h(x + "a") % 35, "13WeekPriceReturnDaily": (h(x + "b") % 50) - 20, "26WeekPriceReturnDaily": (h(x + "d") % 70) - 25 } }]));
+  const cl = v => Math.max(0, Math.min(1, v)), trendOf = x => (cl(F[x].m["13WeekPriceReturnDaily"] / 20) + cl(F[x].m["26WeekPriceReturnDaily"] / 30)) / 2;
   await pg.evaluate(F => { const S = __t.S, now = Date.now(); for (const [x, f] of Object.entries(F)) { S.metric[x] = { m: f.m, at: now }; S.profile[x] = { name: x, cap: f.cap, ex: "", at: now }; S.quotes[x] = { c: f.px, pc: f.px, at: now }; S.bg.rec[x] = { at: now, r: [] }; } }, F);
   await pg.click("#bargainBtn"); await pg.waitForTimeout(800);
   const rows = async () => pg.$$eval(".bg-r", els => els.map(e => ({ x: e.dataset.bgx, sc: +e.querySelector(".bg-sc b").textContent, dots: [...e.querySelectorAll(".bg-dots i")].map(i => i.className) })));
@@ -66,13 +67,14 @@ let TD_ON = false; const tdCalls = [];
     await pg.click(`[data-bgidx="${k}"]`); await pg.waitForTimeout(300);
     const R = await rows(), poolK = await pg.evaluate(k => __t.BG_POOL[k], k), want = [...poolK].sort((a, b) => F[b][by] - F[a][by]).slice(0, 25);
     ok(R.map(r => r.x).join() === want.join(), `${k}: top 25 by ${by}`);
-    ok(R.every(r => { const known = r.dots.filter(d => d !== "dn"), raw = known.reduce((a, d) => a + +d.slice(1), 0); return r.sc === Math.round(raw / known.length * 10); }), `${k}: every score equals its dots`);
+    ok(R.every(r => { const known = r.dots.filter(d => d !== "dn"), raw = known.reduce((a, d) => a + +d.slice(1), 0); return r.sc === Math.round(6 * raw / known.length / 2 + 14 * trendOf(r.x)); }), `${k}: every score equals its dots plus the price trend`);
     if (k === "sp" && SHOTS) await pg.screenshot({ path: SHOTS + "/bargain-sp.png" }); }
   await pg.click('[data-bgidx="all"]'); await pg.waitForTimeout(300);
   const A = await rows(); ok(A.every((r, i) => !i || A[i - 1].sc >= r.sc) && new Set(A.map(r => r.x)).size === A.length, "Ranking: highest first, each stock once");
   const bank = A.find(r => r.x === "JPM"); ok(!bank || bank.dots.filter(d => d === "dn").length === 3, "bank has 3 metrics skipped");
   await pg.click(`.bg-r[data-bgx="${A[0].x}"]`); await pg.waitForTimeout(300);
-  ok((await pg.$$(".bg-det > div")).length === 10, "tapping a stock shows all 10 metrics");
+  ok((await pg.$$(".bg-det > div")).length === 12, "tapping a stock shows the 2 trend lines and all 10 metrics");
+  ok(/3M [+-]?\d/.test(await pg.textContent(`.bg-r[data-bgx="${A[0].x}"] .coil-f`)), "row shows the 3- and 6-month change");
   if (SHOTS) await pg.screenshot({ path: SHOTS + "/bargain-detail.png" });
   // backtest panel: numbers come straight from backtest.json
   const BT = JSON.parse(readFileSync(root + "backtest.json", "utf8"));
