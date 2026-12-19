@@ -105,6 +105,10 @@ function metricsAt(F, P, T) {
   if (fcf) m.pfcfShareTTM = cap / fcf;
   if (F.eq && v(F.eq) > 0) { m.pbQuarterly = cap / v(F.eq); m["totalDebt/totalEquityQuarterly"] = debt / v(F.eq); m.roeTTM = v(F.ni) / v(F.eq) * 100; m.roiTTM = v(F.ni) / (v(F.eq) + debt) * 100; }
   if (F.rev && v(F.rev) > 0) m.netProfitMarginTTM = v(F.ni) / v(F.rev) * 100;
+  // price trend fields, as Finnhub's metric endpoint gives them (split-adjusted closes, no dividends)
+  const back = n => i - n >= 0 ? (px / P.rows[i - n].c - 1) * 100 : null, yr = P.rows.slice(Math.max(0, i - 251), i + 1).map(r => r.c);
+  m["13WeekPriceReturnDaily"] = back(63); m["26WeekPriceReturnDaily"] = back(126); m["52WeekPriceReturnDaily"] = back(252);
+  m["52WeekHigh"] = Math.max(...yr); m["52WeekLow"] = Math.min(...yr);
   return { m, px, cap };
 }
 
@@ -199,7 +203,8 @@ for (let T = NOW - 4 * 365.25 * DAY; T <= NOW - 365.25 * DAY; T += 61 * DAY) {
     const b = A.bgScore(M.m, M.px, s, null), v = b.v, cs = A.coilScore(st);
     panel.push({ d, x: s, ex: r1((P.rows[j].ac / P.rows[i].ac - 1) * 100 - spyFwd), coiled: st.coiled, coil: cs.score, bg: b.score,
       b200: r1(st.b200), b50: r1(st.b50), off: r1(st.off), R: r1(st.R), up10: st.p > st.s10, epsG: r1(st.epsG), revG: r1(st.revG), de: r2(st.de), peg: st.peg == null || isNaN(st.peg) ? null : r2(st.peg),
-      pe: r1(v.pe), pb: r2(v.pb), fcfY: r1(v.fcfY), ev: r1(v.ev), roic: r1(v.roic), margin: r1(v.margin) });
+      pe: r1(v.pe), pb: r2(v.pb), fcfY: r1(v.fcfY), ev: r1(v.ev), roic: r1(v.roic), roe: r1(v.roe), margin: r1(v.margin),
+      r13: r1(M.m["13WeekPriceReturnDaily"]), r26: r1(M.m["26WeekPriceReturnDaily"]), r52: r1(M.m["52WeekPriceReturnDaily"]), bgPts: b.pts.map(p => p.p) });
   }
 }
 const pc = panel.filter(r => r.coiled);
