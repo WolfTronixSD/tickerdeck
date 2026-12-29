@@ -569,6 +569,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .chipbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
 .chipbar::-webkit-scrollbar{display:none}
 .nv-pill{min-width:74px;height:52px;border-radius:12px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);line-height:1;color:var(--gain);background:var(--gain-bg)}.nv-pill b{font:800 18px var(--mono,monospace)}.nv-pill small{font-size:10px;opacity:.8;margin-top:4px}.nv-pill.pm{color:var(--loss);background:var(--loss-bg)}
+.scr-fun{display:flex;flex-direction:column;gap:5px}.scr-st{display:grid;grid-template-columns:18px 1fr 70px 34px;gap:8px;align-items:center;font-size:13px}.scr-k{font:700 12px var(--mono,monospace);color:var(--faint);text-align:right}.scr-t{min-width:0}.scr-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.scr-bar i{display:block;height:100%;background:var(--accent);border-radius:4px}.scr-st b{text-align:right;font-size:13px}.scr-trap{margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--loss-bg);font-size:13px;line-height:1.4}.scr-sl{display:flex;flex-direction:column;gap:2px;font-size:13.5px;text-align:left}.scr-nw{white-space:nowrap}.scr-sl span b{color:var(--accent)}.nv-tag.scr-neg{background:var(--loss-bg);color:var(--loss)}
 .nv-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:700;vertical-align:2px;background:var(--accent-bg);color:var(--accent)}
 .ws-it{padding:12px 0;border-bottom:1px solid var(--line);scroll-margin:80px}.ws-it:last-child{border-bottom:0}.ws-h{display:flex;align-items:center;gap:10px}.ws-n{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 12px var(--mono);color:var(--c);border:1px solid var(--c)}.ws-it p{margin:6px 0 0 36px;font-size:13.5px;line-height:1.5;color:var(--muted)}.ws-it .ws-fix{color:var(--text)}.ws-fix span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-right:4px}.ws-hl{background:var(--accent-bg);border-radius:10px;padding-inline:8px}.ws-today .ws-it{border:0;padding-top:4px}.ws-chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:14px;line-height:1.4;border-bottom:1px solid var(--line)}.ws-chk input{width:20px;height:20px;flex:none;accent-color:var(--gain);margin-top:1px}.ws-pl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}.ws-pl input{height:42px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:0 12px;font-size:16px}
 .nv-det{display:flex;flex-direction:column;gap:6px;padding:0 0 14px 32px}.nv-det>div{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.nv-det>div span{color:var(--muted)}.nv-btns{display:flex;gap:8px;margin-top:6px}.nv-btns button{flex:1}
@@ -955,6 +956,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
     <button id="coilBtn">🌀 Spring Coil</button>
     <button id="bargainBtn">📋 Bargain Scorecard</button>
     <button id="navBtn">🏷️ NAV discounts</button>
+    <button id="scrBtn">🔎 S&amp;P 500 screener</button>
     <button id="wiseBtn">🦉 Stock wisdom</button>
     <button id="learnBtn">🎓 Learn & protect</button>
     <button id="alertsBtn">🔔 Alerts</button>
@@ -1958,6 +1960,19 @@ function wire(){
   $("coilBtn").addEventListener("click",()=>openCoil());
   $("bargainBtn").addEventListener("click",()=>openBargain());
   $("navBtn").addEventListener("click",()=>openNav());
+  $("scrBtn").addEventListener("click",()=>openScr());
+  $("sheet").addEventListener("click",e=>{ if(S.open!=="__scr") return; const R=S.scr.r, save=()=>LS.set("scrR",R);
+    const t=e.target.closest("[data-scrt]"); if(t){ R[t.dataset.scrt]=!R[t.dataset.scrt]; save(); renderScr(); return; }
+    const so=e.target.closest("[data-scrsort]"); if(so){ R.sort=so.dataset.scrsort; save(); renderScr(); return; }
+    if(e.target.closest("[data-scrreset]")){ Object.assign(R,SCR_DEF,{sort:R.sort}); save(); renderScr(); return; }
+    const ad=e.target.closest("[data-scradd]"); if(ad){ const s=ad.dataset.scradd; if(S.list.includes(s)) toast(s+" is already on your list"); else addSym(s); return; }
+    const op=e.target.closest("[data-scropen]"); if(op){ openDetail(op.dataset.scropen); return; }
+    if(e.target.closest("a")) return;
+    const r=e.target.closest("[data-scrx]"); if(r){ const s=r.dataset.scrx; S.scr.open[s]=!S.scr.open[s]; scrPaint(); } });
+  $("sheet").addEventListener("input",e=>{ if(S.open!=="__scr") return; const id=e.target.id;
+    if(id==="scrNm"){ S.scr.r.nm=+e.target.value; scrPaint(); } else if(id==="scrLe"){ S.scr.r.le=+(+e.target.value).toFixed(1); scrPaint(); } });
+  $("sheet").addEventListener("change",e=>{ if(S.open!=="__scr") return; const id=e.target.id;
+    if(id==="scrSec"){ S.scr.r.sec=e.target.value; LS.set("scrR",S.scr.r); renderScr(); } else if(id==="scrNm"||id==="scrLe"){ LS.set("scrR",S.scr.r); renderScr(); } });
   $("wiseBtn").addEventListener("click",()=>openWisdom());
   $("learnBtn").addEventListener("click",()=>openLearn());
   $("alertsBtn").addEventListener("click",openAlerts); $("checkBtn").addEventListener("click",()=>openCheckup());
@@ -2585,8 +2600,9 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden){ clearTim
 setInterval(()=>{ if(!document.hidden&&(!C.ws||C.ws.readyState!==1)) coinsRest(); },60000);
 coinsStart();
 
-const APP_VERSION="3.72";
+const APP_VERSION="3.73";
 const CHANGELOG=[
+  {v:"3.73",date:"2026-12-29",title:"🔎 S&P 500 screener",items:["New Home tool, S&P 500 screener: every S&P 500 company's latest 10-K (SEC numbers), filtered step by step so you see how many are left after each rule","Starts with the analysts' method: drop Financials and missing numbers, drop money losers, then net margin over 30%, operating cash flow above net income, liabilities under half of equity, and equity above zero. Today that leaves 7","Change any rule with toggles and sliders, pick a sector, and sort by margin, debt, cash quality or size. Stocks you own are marked","Warns when a company passes the debt rule only because its equity is negative (McDonald's is the classic case)","Tap a company for revenue, profit, cash flow, liabilities and equity, add it to your watchlist, open its chart or its SEC filings. The numbers refresh each week"]},
   {v:"3.72",date:"2026-12-19",at:"2026-12-19T01:35:44Z",title:"📋 Bargain score reworked from the backtest",items:["The backtest showed the old Bargain score picked the wrong stocks: the cheapest ones kept lagging, and the top half by score beat the bottom half on only 2 of 18 dates over 3 years","New score out of 20: up to 6 points for value (the same 10 dots) and up to 14 for price trend (3-month change, full at +20%, and 6-month change, full at +30%). Cheap only counts once the price has stopped falling. Over the same 18 dates the top half won 14","Each row shows its 3- and 6-month change, and the details list them above the 10 metrics","Rating bands moved to fit: 🟢 14–20, 🟡 10–13, 🟠 6–9, 🔴 0–5"]},
   {v:"3.71",date:"2026-12-16",title:"🛡️ Cybersecurity update",items:["Cybersecurity theme (Trends): CyberArk left the Nasdaq after Palo Alto Networks bought it (Feb 2026), so SailPoint (SAIL) takes its place under Identity & data","Cathedral, a private AI and military cyber defense start-up (valued $1.4B in Dec 2026), is noted on the theme to watch for an IPO; it has no ticker yet"]},
   {v:"3.70",date:"2026-12-08",title:"Full checkup",items:["Daily recap: the copy and email text are percent-only by default (tap to add dollars), and the 4:05 PM pop-up never shows dollar amounts, since it can appear on a lock screen","Deleting or changing an alert in 🔔 Alerts now updates that stock's Watchlist target too, so the two never disagree","Long recaps no longer get cut off when emailing from Outlook or Windows Mail","Rows you can click in the recap, risk meter and watchlist also work with Enter or Space","Live prices: big-move checks do less work on every trade, which keeps the app smooth with a long watchlist"]},
@@ -3012,6 +3028,77 @@ function renderNav(){
     <p class="hint">${j&&j.asOf?`Fund prices and NAVs as of ${new Date(j.asOf+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})} close, from CEFConnect. ${j.count} funds. `:""}Some funds stay at a discount for years, often because of high fees, leverage or payouts that return your own money. A discount alone isn't a reason to buy. Not investment advice.</p>`;
 }
 function openNav(){ S.nv=S.nv||{open:{},shown:15}; S.nv.sort=LS.get("nvSort","deep"); S.nv.trade=LS.get("nvTrade",true); S.nv.shown=15; S.open="__nav"; renderNav(); showSheet(); nvLoad(); }
+/* ---------- S&P 500 screener: every S&P 500 company's latest 10-K (sp500_fin.json, made each week by .github/workflows/sp500-fin.yml), filtered by rules you can change ---------- */
+const SCR_DEF={fin:true,loss:true,nm:30,ocf:true,le:0.5,eq:true,sec:"",sort:"nm"};
+const SCR_SORTS=[["nm","Net margin"],["le","Owes least"],["cf","Cash vs profit"],["rev","Biggest"]];
+function scrLoad(){ if(S.scr.data||S.scr.data===0) return; S.scr.data=0; fetch("sp500_fin.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{ S.scr.data=j&&Array.isArray(j.cos)?j:null; }).catch(()=>{ S.scr.data=null; }).finally(renderScr); }
+const scrFull=c=>c.rev>0&&c.ni!=null&&c.ta!=null&&c.se!=null&&c.ocf!=null;
+const scrLE=c=>(c.ta-c.se)/c.se; // total liabilities ÷ shareholders' equity (liabilities = assets − equity)
+// one pass over all companies: the count left after each step, plus the final list
+function scrRun(){ const j=S.scr.data, R=S.scr.r; if(!j) return null;
+  const st=[["All S&P 500 companies",j.cos.length]]; let l=j.cos.filter(c=>!R.sec||c.sec===R.sec); if(R.sec) st.push([R.sec+" only",l.length]);
+  l=l.filter(c=>(!R.fin||c.sec!=="Financials")&&scrFull(c)); st.push([R.fin?"Drop Financials and missing numbers":"Drop missing numbers",l.length]);
+  if(R.loss){ l=l.filter(c=>c.ni>0); st.push(["Drop companies losing money",l.length]); }
+  if(R.nm>0){ l=l.filter(c=>c.ni/c.rev*100>R.nm); st.push([`Net margin over ${R.nm}%`,l.length]); }
+  if(R.ocf){ l=l.filter(c=>c.ocf>c.ni); st.push(["Operating cash flow above net income",l.length]); }
+  const trap=R.le<5?l.filter(c=>c.se<=0&&scrLE(c)<R.le):[];
+  if(R.le<5){ l=l.filter(c=>scrLE(c)<R.le); st.push([`Liabilities under ${R.le===.5?"half of":R.le+"×"} equity`,l.length]); }
+  if(R.eq){ l=l.filter(c=>c.se>0); st.push(["Equity above zero",l.length]); }
+  const k={nm:c=>-c.ni/c.rev,le:c=>c.se>0?scrLE(c):1e9,cf:c=>-c.ocf/Math.abs(c.ni||1),rev:c=>-c.rev}[R.sort]||(c=>-c.ni/c.rev);
+  l=l.slice().sort((a,b)=>k(a)-k(b)); return {st,l,trap:R.eq?trap:[]}; }
+const scrB=v=>{ if(v==null) return "—"; const a=Math.abs(v), s=v<0?"−$":"$"; return a>=1e6?s+(a/1e6).toFixed(2)+"T":a>=1000?s+(a/1000).toFixed(1)+"B":s+Math.round(a)+"M"; }; // input is $ millions
+const scrX=v=>v==null||!isFinite(v)?"—":(v<0?"−":"")+Math.abs(v).toFixed(Math.abs(v)<10?2:1);
+const scrD=d=>d?new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"—";
+function scrOwn(c){ const own=plotSyms(); return [c.s].concat(c.alt?c.alt.split(" "):[]).find(x=>own.includes(x)); }
+function scrBody(){ const j=S.scr.data, out=scrRun();
+  if(j===0||j===undefined) return {fun:"",list:`<p class="hint" style="padding:12px 0">Loading company numbers…</p>`};
+  if(!out) return {fun:"",list:`<p class="hint" style="padding:12px 0">The company list isn't ready yet. It is built each week from SEC filings; check back after the next update.</p>`};
+  const max=out.st[0][1]||1;
+  const fun=out.st.map(([t,n],i)=>`<div class="scr-st"><span class="scr-k">${i?i:"·"}</span><span class="scr-t">${esc(t)}</span><span class="scr-bar"><i style="width:${Math.max(2,n/max*100).toFixed(1)}%"></i></span><b class="num">${n}</b></div>`).join("");
+  const ex=out.trap.slice().sort((a,b)=>Math.abs(scrLE(b))-Math.abs(scrLE(a)))[0];
+  const trap=out.trap.length?`<div class="scr-trap">⚠️ <b>${out.trap.map(c=>esc(c.s)).join(", ")}</b> ${out.trap.length>1?"pass":"passes"} the debt rule only because equity is negative${ex?` (${esc(ex.n)}: <span class="scr-nw">${scrB(ex.se)}</span> equity, so liabilities ÷ equity = <span class="scr-nw">${scrX(scrLE(ex))}</span>)`:""}. That means it owes more than it owns, not less. The equity above zero rule drops ${out.trap.length>1?"them":"it"}.</div>`:"";
+  const list=!out.l.length?`<p class="hint" style="padding:12px 0">No company passes every rule. Loosen one above.</p>`
+   : out.l.map((c,i)=>{ const open=S.scr.open[c.s], own=scrOwn(c), nm=c.ni/c.rev*100, le=scrLE(c);
+    return `<div class="bg-r" data-scrx="${esc(c.s)}" role="button" tabindex="0" aria-expanded="${!!open}"><span class="bg-n">${i+1}</span><div style="flex:1;min-width:0"><b>${esc(c.s)}</b>${c.alt?`<span class="coil-f" style="display:inline;margin-left:4px">/ ${esc(c.alt)}</span>`:""}${own?`<span class="nv-tag">you own ${esc(own)}</span>`:S.list.includes(c.s)?`<span class="nv-tag">on list</span>`:""}${c.se<=0?`<span class="nv-tag scr-neg">negative equity</span>`:""}<span class="coil-f" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.n)}</span><span class="coil-f">${esc(c.sec||c.ind)} · ${scrB(c.rev)} sales · owes ${c.se>0?scrX(le)+"× equity":"more than it owns"}</span></div><span class="nv-pill ${nm<0?"pm":""}"><b>${nm.toFixed(0)}%</b><small>net margin</small></span></div>
+    ${open?`<div class="nv-det">
+      <div><span>Sales (revenue)</span><b class="num">${scrB(c.rev)}</b></div>
+      <div><span>Operating income</span><b class="num">${scrB(c.oi)}</b></div>
+      <div><span>Net income · margin</span><b class="num">${scrB(c.ni)} · ${nm.toFixed(1)}%</b></div>
+      <div><span>Operating cash flow</span><b class="num ${c.ocf>c.ni?"tup":"tdown"}">${scrB(c.ocf)} · ${c.ni>0?scrX(c.ocf/c.ni)+"× net income":"—"}</b></div>
+      <div><span>Total liabilities (assets − equity)</span><b class="num">${scrB(c.ta-c.se)}</b></div>
+      <div><span>Shareholders' equity</span><b class="num ${c.se<=0?"tdown":""}">${scrB(c.se)}</b></div>
+      <div><span>Liabilities ÷ equity</span><b class="num">${scrX(le)}${c.se<=0?" · not meaningful":""}</b></div>
+      <div><span>Industry</span><b>${esc(c.ind||"—")}</b></div>
+      <div><span>Fiscal year end · 10-K filed</span><b class="num">${scrD(c.fy)} · ${scrD(c.f)}</b></div>
+      <div class="nv-btns"><button class="ghost coil-big" data-scradd="${esc(c.s)}">${S.list.includes(c.s)?"✓ On your list":"＋ Add to watchlist"}</button><button class="ghost coil-big" data-scropen="${esc(c.s)}">Open chart</button></div>
+      <a class="hint" href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(c.cik)}&type=10-K" target="_blank" rel="noopener">SEC 10-K filings ↗</a></div>`:""}`; }).join("");
+  return {fun:fun+trap, list, n:out.l.length};
+}
+function scrPaint(){ if(S.open!=="__scr") return; const b=scrBody(), R=S.scr.r;
+  const f=$("scrFun"), o=$("scrOut"), c=$("scrCnt"); if(!f||!o) return renderScr();
+  f.innerHTML=b.fun; o.innerHTML=b.list; if(c) c.textContent=b.n==null?"":b.n===1?"1 company passes":b.n+" companies pass";
+  const nl=$("scrNmL"), ll=$("scrLeL"); if(nl) nl.textContent=R.nm>0?"over "+R.nm+"%":"off"; if(ll) ll.textContent=R.le>=5?"off":"under "+R.le.toFixed(1)+"×"; }
+function renderScr(){
+  if(S.open!=="__scr") return;
+  const R=S.scr.r, j=S.scr.data, secs=j?[...new Set(j.cos.map(c=>c.sec).filter(Boolean))].sort():[];
+  const chip=(k,l)=>`<button data-scrt="${k}" aria-pressed="${!!R[k]}">${R[k]?"✓ ":""}${l}</button>`;
+  const isDef=Object.keys(SCR_DEF).every(k=>k==="sort"||R[k]===SCR_DEF[k]);
+  $("sheetIn").innerHTML=`<div class="grab"></div><div class="d-head"><div><h3>🔎 S&P 500 screener</h3><p>Every S&P 500 company's latest 10-K, through rules you can change</p></div><button class="iconbtn close" data-close aria-label="Close">✕</button></div>
+    <div class="card" style="gap:8px">
+      <div class="coil-lbl">Rules</div>
+      <div class="chipbar coil-chips">${chip("fin","Drop Financials")}${chip("loss","Drop money losers")}${chip("ocf","Cash flow above net income")}${chip("eq","Equity above zero")}</div>
+      <label class="pctl scr-sl"><span>Net margin <b id="scrNmL"></b></span><input type="range" id="scrNm" min="0" max="60" step="5" value="${R.nm}" aria-label="Minimum net margin, percent"></label>
+      <label class="pctl scr-sl"><span>Liabilities ÷ equity <b id="scrLeL"></b></span><input type="range" id="scrLe" min="0.1" max="5" step="0.1" value="${R.le}" aria-label="Maximum liabilities to equity, 5 means off"></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="field" id="scrSec" aria-label="Sector" style="flex:1;min-width:160px"><option value="">All sectors</option>${secs.map(s=>`<option ${s===R.sec?"selected":""}>${esc(s)}</option>`).join("")}</select>${isDef?"":`<button class="ghost" data-scrreset style="min-height:40px">↺ Original rules</button>`}</div>
+      <div class="coil-lbl" style="margin-top:4px">Who's left</div>
+      <div id="scrFun" class="scr-fun"></div>
+    </div>
+    <div class="chipbar coil-chips">${SCR_SORTS.map(([k,l])=>`<button data-scrsort="${k}" aria-pressed="${R.sort===k}">${l}</button>`).join("")}</div>
+    <div class="card" style="gap:4px"><p class="hint"><b id="scrCnt"></b>. Tap a company for its numbers.</p><div class="bg-feed" id="scrOut"></div></div>
+    <p class="hint">${j?`Numbers from each company's latest 10-K annual report (SEC EDGAR), via the free datasets/s-and-p-500-companies-financials. Newest filing ${scrD(j.latestFiling)}. ${j.count} companies (${j.tickers} tickers: GOOGL/GOOG, FOXA/FOX and NWSA/NWS count once). `:""}Financials are left out by default because these ratios don't work for banks and insurers. There isn't a single share price in this data, so this finds strong businesses, not cheap stocks: a method, not a buy list. Not investment advice.</p>`;
+  scrPaint();
+}
+function openScr(){ S.scr=S.scr||{open:{}}; S.scr.r=Object.assign({},SCR_DEF,LS.get("scrR",{})); S.open="__scr"; renderScr(); showSheet(); scrLoad(); }
 function openBargain(){ S.open="__bargain"; renderBargain(); showSheet(); bgLoad(); }
 /* ---------- Stock wisdom: 20 lessons from market history, a mind map, a pre-buy checklist and a crash plan ---------- */
 const WS_TRAPS=[

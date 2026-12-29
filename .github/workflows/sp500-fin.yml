@@ -1,0 +1,28 @@
+name: sp500-fin
+on:
+  schedule:
+    - cron: "15 12 * * 0"   # Sundays: picks up new 10-K filings
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/sp500_fin.mjs", ".github/workflows/sp500-fin.yml"]
+permissions:
+  contents: write
+concurrency: { group: sp500-fin, cancel-in-progress: false }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/sp500_fin.mjs
+        timeout-minutes: 5
+      - name: Save sp500_fin.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sp500_fin.json
+          git diff --cached --quiet && exit 0
+          git commit -m "sp500 financials: refresh"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
